@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#061b12"><title>JO-FASHION | Your Style, Your Identity</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script><script defer src="app.js"></script>
+</head>
+<body>
+<div class="topbar"><span>☎ 0923444289</span><span>📍 Filidooro, Ashewa Meda</span><span data-i18n="delivery">Delivery available</span>
+  <select id="language" aria-label="Language"><option value="en">English</option><option value="om">Afaan Oromoo</option><option value="am">አማርኛ</option></select>
+</div>
+<header class="header">
+  <a class="brand" href="index.html"><span class="brand-mark">JF</span><span>JO-<b>FASHION</b><small>Your Style, Your Identity.</small></span></a>
+  <nav><a href="#home" data-i18n="home">Home</a><a href="#shop" data-i18n="shop">Shop</a><a href="#categories" data-i18n="categories">Categories</a><a href="#contact" data-i18n="contact">Contact</a></nav>
+  <div class="head-actions"><button id="searchToggle" class="icon-btn" aria-label="Search">⌕</button><button id="cartToggle" class="cart-btn">🛒 <span id="cartCount">0</span></button><a class="admin-link" href="admin.html">Admin</a></div>
+</header>
+<main>
+<section id="home" class="hero">
+  <div class="hero-copy"><p class="eyebrow">PREMIUM MEN'S FASHION</p><h1>Dress Better.<br><em>Live Better.</em></h1><p data-i18n="heroText">Discover your next look with JO-FASHION.</p><a class="btn" href="#shop" data-i18n="shopNow">Shop Now →</a></div>
+  <div class="hero-art"><div class="hero-circle">JF</div><div class="hero-caption">STYLE<br>STARTS HERE</div></div>
+</section>
+<section id="categories" class="section"><div class="section-title"><div><p class="eyebrow">FIND YOUR STYLE</p><h2 data-i18n="categories">Categories</h2></div></div><div id="categoryGrid" class="category-grid"></div></section>
+<section id="shop" class="section shop-section">
+ <div class="section-title"><div><p class="eyebrow">THE COLLECTION</p><h2 data-i18n="shop">Shop</h2></div><span id="productTotal" class="muted"></span></div>
+ <div class="filters"><input id="searchInput" type="search" placeholder="Search products..."><select id="categoryFilter"><option value="">All categories</option></select><select id="sortFilter"><option value="new">Newest</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option></select></div>
+ <div id="productGrid" class="product-grid"><p class="muted">Loading products…</p></div>
+</section>
+<section class="promo"><div><p class="eyebrow">JO-FASHION</p><h2>Your look. Your confidence.</h2><p>New styles are added regularly. Follow us for updates.</p></div><a class="btn outline" href="https://t.me/Jo_fashio" target="_blank" rel="noreferrer">Telegram updates ↗</a></section>
+<section id="contact" class="section contact"><div><p class="eyebrow">GET IN TOUCH</p><h2 data-i18n="contact">Contact</h2><p>📍 Filidooro, Ashewa Meda</p><p>🚚 Delivery available</p><p>☎ <a href="tel:0923444289">0923444289</a></p><p>✈ <a href="https://t.me/Jo_fashio" target="_blank" rel="noreferrer">@Jo_fashio</a></p></div><div class="contact-box"><h3>JO-FASHION</h3><p>Your Style, Your Identity.</p><a class="btn" href="https://t.me/Jo_fashio" target="_blank" rel="noreferrer">Message us</a></div></section>
+</main>
+<footer>© <span id="year"></span> JO-FASHION. All rights reserved.</footer>
+
+<div id="cartDrawer" class="drawer"><div class="drawer-head"><h2>Your Cart</h2><button id="cartClose" class="icon-btn">✕</button></div><div id="cartItems"></div><div class="cart-bottom"><div class="total-line"><span>Total</span><strong id="cartTotal">0 ETB</strong></div><button id="checkoutOpen" class="btn full">Proceed to checkout</button></div></div>
+<div id="overlay" class="overlay"></div>
+<dialog id="productDialog" class="modal"><button class="modal-close" data-close="productDialog">✕</button><div id="productDetail"></div></dialog>
+<dialog id="checkoutDialog" class="modal"><button class="modal-close" data-close="checkoutDialog">✕</button><h2>Complete your order</h2><form id="checkoutForm" class="form">
+ <label>Full name<input name="customer_name" required minlength="2"></label><label>Phone number<input name="phone" required pattern="[0-9+ ]{9,16}" placeholder="09XXXXXXXX"></label><label>Delivery address<input name="address" required></label>
+ <label>Payment method<select name="payment_method" required><option value="">Choose payment</option><option>CBE</option><option>Telebirr</option><option>Awash</option><option>Cash on delivery (confirm first)</option></select></label>
+ <label>Payment reference / note<input name="payment_note" placeholder="Optional transaction reference"></label>
+ <label>Payment screenshot (optional)<input name="payment_proof" type="file" accept="image/*"></label>
+ <p class="muted small">Your order is saved for store confirmation. Do not send money to an unverified account; confirm payment details with JO-FASHION first.</p>
+ <div class="total-line"><span>Order total</span><strong id="checkoutTotal">0 ETB</strong></div><button class="btn full" type="submit">Place order</button><p id="checkoutMessage" class="form-message"></p>
+</form></dialog>
+</body></html>
