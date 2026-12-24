@@ -1,5 +1,6 @@
-// Add your Supabase project details here. Never put a service_role key in browser code.
+// Use ONLY your Supabase Project URL and Publishable key (sb_publishable_...).
+// Never put sb_secret_ or service_role keys in browser files.
 window.JO_CONFIG = {
-  SUPABASE_URL: "https://vbgpuqmzcbgsgsgyoxye.supabase.co",
-  SUPABASE_ANON_KEY: "sb_publishable_C4lnBlPKovZMTRJckTD9Tg_H1uk8gIN"
+  SUPABASE_URL: "https://YOUR_PROJECT.supabase.co",
+  SUPABASE_ANON_KEY: "YOUR_SB_PUBLISHABLE_KEY"
 };
