@@ -24,3 +24,10 @@ IMPORTANT
 - Return timeframe, delivery fee and delivery estimate were not supplied. The policy pages explicitly ask customers to confirm these with the store rather than inventing promises.
 - Public reviews are held for admin approval before display.
 - Keep secrets out of browser files and public repositories.
+
+
+LATEST CHECKOUT + REVIEWS FIX
+1. Open Supabase Dashboard > SQL Editor.
+2. Run the complete updated supabase.sql file. This grants the required table privileges for customer reviews while keeping the RLS approval rules.
+3. New orders now require every checkout field, a transaction reference, and a JPG/PNG/WEBP payment screenshot (max 5 MB). The Place Order button stays disabled until the form is complete and the proof image is selected.
+4. The database also rejects new orders that do not include a payment proof path. Existing historical orders are preserved.

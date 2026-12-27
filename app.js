@@ -80,9 +80,19 @@
   }
   function printReceipt(){const paper=$("#receiptContent").innerHTML, w=window.open("","_blank","width=760,height=900");if(!w){toast("Allow pop-ups to print your receipt.");return;}w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>JO-FASHION Receipt</title><style>body{font:15px Arial;background:#f2f4f8;padding:24px}.receipt-paper{max-width:600px;margin:auto;background:#fff;padding:32px;border-top:8px solid #16a34a}.receipt-paper h1{font-size:30px}.receipt-paper h1 span{color:#e11d2e}.receipt-tag{color:#777;letter-spacing:2px;font-size:11px}.receipt-id{font-size:20px;color:#16a34a;font-weight:bold;overflow-wrap:anywhere}.receipt-status{font-weight:bold;color:#e11d2e}.receipt-paper table{width:100%;border-collapse:collapse}.receipt-paper td{padding:10px 4px;border-bottom:1px solid #ddd}.receipt-paper td:last-child{text-align:right}.receipt-paper small{display:block;color:#777;margin-top:4px}.receipt-total{display:flex;justify-content:space-between;padding:16px 0;font-size:20px;border-bottom:1px solid #ddd}.receipt-sign{font:italic 25px cursive;color:#16a34a}@media print{body{background:white;padding:0}}</style></head><body>${paper}<script>window.onload=()=>window.print()<\/script></body></html>`);w.document.close();}
 
+  function checkoutReady(){
+    const form=$("#checkoutForm"),button=$("#placeOrderButton"),proof=form.elements.payment_proof?.files?.[0];
+    const fileOk=!!proof && ["image/jpeg","image/png","image/webp"].includes(proof.type) && proof.size<=5*1024*1024;
+    const ready=form.checkValidity() && fileOk;
+    button.disabled=!ready;
+    button.textContent=ready?"Place order":"Complete all fields and upload payment proof";
+    return ready;
+  }
   async function placeOrder(e){
     e.preventDefault();if(!db){toast("Supabase is not configured.");return}
-    const form=e.currentTarget, btn=form.querySelector('[type="submit"]'), msg=$("#checkoutMessage");btn.disabled=true;msg.textContent="Submitting order…";msg.className="form-message";
+    const form=e.currentTarget, btn=form.querySelector('[type="submit"]'), msg=$("#checkoutMessage");
+    if(!checkoutReady()){form.reportValidity();msg.textContent="Please complete every required field and upload your payment screenshot before placing the order.";msg.className="form-message error";return;}
+    btn.disabled=true;msg.textContent="Submitting order…";msg.className="form-message";
     try{
       // Re-read prices and stock from Supabase immediately before order submission.
       const ids=[...new Set(cart.map(x=>x.product_id))];
@@ -90,8 +100,9 @@
       if(readErr)throw readErr;
       const verified=cart.map(x=>{let p=live.find(y=>y.id===x.product_id);if(!p||!p.is_active||p.stock<x.quantity)throw Error(`${x.name} is unavailable or has insufficient stock.`);return {...x,name:p.name,price:Number(p.price)}});
       const total=verified.reduce((s,x)=>s+x.price*x.quantity,0), fd=new FormData(form), proof=fd.get("payment_proof");let proofPath=null;
+      if(!proof || !proof.size)throw Error("Payment screenshot is required. Upload it before placing your order.");
       const customer={name:fd.get("customer_name"),phone:fd.get("phone"),address:fd.get("address"),payment:fd.get("payment_method")};
-      if(proof&&proof.size){
+      {
         if(!["image/jpeg","image/png","image/webp"].includes(proof.type)||proof.size>5*1024*1024)throw Error("Payment screenshot must be JPG, PNG or WEBP and under 5 MB.");
         proofPath=`${crypto.randomUUID()}-${proof.name.replace(/[^a-zA-Z0-9._-]/g,"_")}`;
         const {error:upErr}=await db.storage.from("payment-proofs").upload(proofPath,proof,{contentType:proof.type,upsert:false});if(upErr)throw upErr;
@@ -102,7 +113,7 @@
       cart=[];persist();form.reset();msg.textContent=`Order received! Your order number is ${data.id}.`;msg.className="form-message";
       $("#checkoutDialog").close();showReceipt(receiptOrder,customer);toast("Order submitted successfully.");
     }catch(err){msg.textContent=err.message||"Could not submit order.";msg.className="form-message error"}
-    finally{btn.disabled=false}
+    finally{checkoutReady()}
   }
   async function loadHero(){
     if(!db)return;const art=$("#heroArt");

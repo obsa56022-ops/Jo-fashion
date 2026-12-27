@@ -39,10 +39,11 @@
 <dialog id="checkoutDialog" class="modal"><button class="modal-close" data-close="checkoutDialog">✕</button><h2>Complete your order</h2><form id="checkoutForm" class="form">
  <label>Full name<input name="customer_name" required minlength="2"></label><label>Phone number<input name="phone" required pattern="[0-9+ ]{9,16}" placeholder="09XXXXXXXX"></label><label>Delivery address<input name="address" required></label>
  <label>Payment method<select name="payment_method" required><option value="">Choose payment</option><option>CBE</option><option>Telebirr</option><option>Awash</option><option>Cash on delivery (confirm first)</option></select></label>
- <label>Payment reference / note<input name="payment_note" placeholder="Optional transaction reference"></label>
- <label>Payment screenshot (optional)<input name="payment_proof" type="file" accept="image/*"></label>
+ <label>Payment reference / transaction ID<input name="payment_note" required minlength="3" placeholder="Enter transaction reference"></label>
+ <label>Payment screenshot (required)<input name="payment_proof" type="file" accept="image/jpeg,image/png,image/webp" required></label>
+ <p class="muted small" id="proofHint">Upload a clear JPG, PNG or WEBP payment screenshot (maximum 5 MB). You must complete all fields and upload proof before placing your order.</p>
  <p class="muted small">Your order is saved for store confirmation. Do not send money to an unverified account; confirm payment details with JO-FASHION first.</p>
- <div class="total-line"><span>Order total</span><strong id="checkoutTotal">0 ETB</strong></div><button class="btn full" type="submit">Place order</button><p id="checkoutMessage" class="form-message"></p>
+ <div class="total-line"><span>Order total</span><strong id="checkoutTotal">0 ETB</strong></div><button class="btn full" id="placeOrderButton" type="submit" disabled>Complete all fields to place order</button><p id="checkoutMessage" class="form-message"></p>
 </form></dialog>
 <dialog id="receiptDialog" class="modal receipt-modal"><button class="modal-close" data-close="receiptDialog">✕</button><div id="receiptContent"></div><button id="printReceipt" class="btn full" type="button">Print / Save as PDF</button></dialog>
 </body></html>

@@ -130,3 +130,24 @@ drop policy if exists "Admins update hero images" on storage.objects;
 create policy "Admins update hero images" on storage.objects for update to authenticated using (bucket_id='hero-images' and public.is_jo_admin()) with check (bucket_id='hero-images' and public.is_jo_admin());
 drop policy if exists "Admins delete hero images" on storage.objects;
 create policy "Admins delete hero images" on storage.objects for delete to authenticated using (bucket_id='hero-images' and public.is_jo_admin());
+
+
+-- FIX: grant SQL privileges as well as RLS policies for customer reviews.
+-- RLS controls which rows are visible; GRANT controls whether the role can access the table at all.
+grant usage on schema public to anon, authenticated;
+grant select, insert on table public.reviews to anon, authenticated;
+grant update, delete on table public.reviews to authenticated;
+
+-- Require uploaded payment proof for every new checkout order.
+-- NOT VALID preserves legacy rows but enforces this rule for all new/updated rows.
+do $$ begin
+  if not exists (
+    select 1 from pg_constraint
+    where conname = 'orders_require_payment_proof'
+      and conrelid = 'public.orders'::regclass
+  ) then
+    alter table public.orders
+      add constraint orders_require_payment_proof
+      check (payment_proof_path is not null) not valid;
+  end if;
+end $$;
