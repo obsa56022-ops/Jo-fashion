@@ -152,3 +152,51 @@ create policy "Admins manage reviews" on public.reviews
   for all to authenticated
   using (public.is_jo_admin())
   with check (public.is_jo_admin());
+
+
+-- PostgreSQL table privileges for hero slideshow (RLS policies alone are not enough).
+grant usage on schema public to anon, authenticated;
+grant select on table public.hero_slides to anon, authenticated;
+grant insert, update, delete on table public.hero_slides to authenticated;
+
+-- Reassert public-read/admin-write RLS policies for hero slides.
+alter table public.hero_slides enable row level security;
+drop policy if exists "Public read active hero slides" on public.hero_slides;
+create policy "Public read active hero slides" on public.hero_slides
+  for select to anon, authenticated
+  using (is_active = true or public.is_jo_admin());
+drop policy if exists "Admins manage hero slides" on public.hero_slides;
+create policy "Admins manage hero slides" on public.hero_slides
+  for all to authenticated
+  using (public.is_jo_admin())
+  with check (public.is_jo_admin());
+
+
+-- Human-friendly sequential order numbers. Existing orders are numbered oldest first.
+-- JO-FASHION: human-friendly sequential order numbers (000001, 000002, ...)
+-- Safe to run on an existing orders table. Run in Supabase SQL Editor.
+create sequence if not exists public.orders_order_no_seq;
+alter table public.orders add column if not exists order_no bigint;
+
+-- Give existing orders stable numbers in creation order, without changing UUID primary keys.
+with numbered as (
+  select id, row_number() over (order by created_at asc, id asc) as rn
+  from public.orders
+  where order_no is null
+)
+update public.orders o
+set order_no = numbered.rn
+from numbered
+where o.id = numbered.id;
+
+select setval(
+  'public.orders_order_no_seq',
+  greatest(coalesce((select max(order_no) from public.orders), 0), 1),
+  coalesce((select max(order_no) from public.orders), 0) > 0
+);
+
+alter table public.orders
+  alter column order_no set default nextval('public.orders_order_no_seq');
+alter table public.orders alter column order_no set not null;
+create unique index if not exists orders_order_no_unique on public.orders(order_no);
+grant usage, select on sequence public.orders_order_no_seq to anon, authenticated;
