@@ -75,3 +75,58 @@ create policy "Admins delete payment proof" on storage.objects for delete to aut
 
 -- SECURITY NOTE: public checkout inserts are open to the internet. Add CAPTCHA/rate limiting
 -- and server-side price/stock validation before accepting real payments at scale.
+
+
+-- Homepage settings and moderated customer reviews.
+create table if not exists public.site_settings (
+  key text primary key,
+  value text not null,
+  updated_at timestamptz not null default now()
+);
+create table if not exists public.reviews (
+  id uuid primary key default gen_random_uuid(),
+  customer_name text not null check(length(customer_name) between 2 and 80),
+  rating integer not null check(rating between 1 and 5),
+  comment text not null check(length(comment) between 2 and 600),
+  is_approved boolean not null default false,
+  created_at timestamptz not null default now()
+);
+alter table public.site_settings enable row level security;
+alter table public.reviews enable row level security;
+drop policy if exists "Public read hero setting" on public.site_settings;
+create policy "Public read hero setting" on public.site_settings for select to anon,authenticated using (key='hero_image_url');
+drop policy if exists "Admins manage site settings" on public.site_settings;
+create policy "Admins manage site settings" on public.site_settings for all to authenticated using (public.is_jo_admin()) with check (public.is_jo_admin());
+drop policy if exists "Public submit reviews" on public.reviews;
+create policy "Public submit reviews" on public.reviews for insert to anon,authenticated with check (is_approved=false);
+drop policy if exists "Public read approved reviews" on public.reviews;
+create policy "Public read approved reviews" on public.reviews for select to anon,authenticated using (is_approved=true or public.is_jo_admin());
+drop policy if exists "Admins manage reviews" on public.reviews;
+create policy "Admins manage reviews" on public.reviews for all to authenticated using (public.is_jo_admin()) with check (public.is_jo_admin());
+
+
+-- Multi-image homepage hero slideshow (upload 10+ images in Admin > Hero Slideshow).
+create table if not exists public.hero_slides (
+  id uuid primary key default gen_random_uuid(),
+  image_url text not null,
+  storage_path text,
+  sort_order integer not null default 0,
+  is_active boolean not null default true,
+  created_at timestamptz not null default now()
+);
+alter table public.hero_slides enable row level security;
+drop policy if exists "Public read active hero slides" on public.hero_slides;
+create policy "Public read active hero slides" on public.hero_slides for select to anon,authenticated using (is_active or public.is_jo_admin());
+drop policy if exists "Admins manage hero slides" on public.hero_slides;
+create policy "Admins manage hero slides" on public.hero_slides for all to authenticated using (public.is_jo_admin()) with check (public.is_jo_admin());
+insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types)
+values ('hero-images','hero-images',true,8388608,array['image/jpeg','image/png','image/webp'])
+on conflict(id) do nothing;
+drop policy if exists "Public view hero images" on storage.objects;
+create policy "Public view hero images" on storage.objects for select to anon,authenticated using (bucket_id='hero-images');
+drop policy if exists "Admins upload hero images" on storage.objects;
+create policy "Admins upload hero images" on storage.objects for insert to authenticated with check (bucket_id='hero-images' and public.is_jo_admin());
+drop policy if exists "Admins update hero images" on storage.objects;
+create policy "Admins update hero images" on storage.objects for update to authenticated using (bucket_id='hero-images' and public.is_jo_admin()) with check (bucket_id='hero-images' and public.is_jo_admin());
+drop policy if exists "Admins delete hero images" on storage.objects;
+create policy "Admins delete hero images" on storage.objects for delete to authenticated using (bucket_id='hero-images' and public.is_jo_admin());

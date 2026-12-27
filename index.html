@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#061b12"><title>JO-FASHION | Your Style, Your Identity</title>
+  <meta name="theme-color" content="#101010"><meta name="description" content="Shop premium fashion at JO-FASHION. Discover modern clothing, new arrivals and a confident style."><meta name="robots" content="index,follow"><title>JO-FASHION | Premium Fashion</title>
   <link rel="stylesheet" href="styles.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script><script defer src="app.js"></script>
@@ -19,7 +19,7 @@
 <main>
 <section id="home" class="hero">
   <div class="hero-copy"><p class="eyebrow">PREMIUM MEN'S FASHION</p><h1>Dress Better.<br><em>Live Better.</em></h1><p data-i18n="heroText">Discover your next look with JO-FASHION.</p><a class="btn" href="#shop" data-i18n="shopNow">Shop Now →</a></div>
-  <div class="hero-art"><div class="hero-circle">JF</div><div class="hero-caption">STYLE<br>STARTS HERE</div></div>
+  <div class="hero-art" id="heroArt"><div class="hero-circle">JF</div><div class="hero-caption">STYLE<br>STARTS HERE</div></div>
 </section>
 <section id="categories" class="section"><div class="section-title"><div><p class="eyebrow">FIND YOUR STYLE</p><h2 data-i18n="categories">Categories</h2></div></div><div id="categoryGrid" class="category-grid"></div></section>
 <section id="shop" class="section shop-section">
@@ -28,9 +28,10 @@
  <div id="productGrid" class="product-grid"><p class="muted">Loading products…</p></div>
 </section>
 <section class="promo"><div><p class="eyebrow">JO-FASHION</p><h2>Your look. Your confidence.</h2><p>New styles are added regularly. Follow us for updates.</p></div><a class="btn outline" href="https://t.me/Jo_fashio" target="_blank" rel="noreferrer">Telegram updates ↗</a></section>
-<section id="contact" class="section contact"><div><p class="eyebrow">GET IN TOUCH</p><h2 data-i18n="contact">Contact</h2><p>📍 Filidooro, Ashewa Meda</p><p>🚚 Delivery available</p><p>☎ <a href="tel:0923444289">0923444289</a></p><p>✈ <a href="https://t.me/Jo_fashio" target="_blank" rel="noreferrer">@Jo_fashio</a></p></div><div class="contact-box"><h3>JO-FASHION</h3><p>Your Style, Your Identity.</p><a class="btn" href="https://t.me/Jo_fashio" target="_blank" rel="noreferrer">Message us</a></div></section>
+<section id="reviews" class="section reviews"><div><p class="eyebrow">REAL CUSTOMER STORIES</p><h2>Customer Reviews</h2><p class="muted">Your feedback helps us serve you better.</p></div><form id="reviewForm" class="form review-form"><label>Your name<input name="customer_name" required maxlength="80"></label><label>Rating<select name="rating" required><option value="5">★★★★★ — Excellent</option><option value="4">★★★★ — Very good</option><option value="3">★★★ — Good</option><option value="2">★★ — Fair</option><option value="1">★ — Poor</option></select></label><label>Your review<textarea name="comment" required maxlength="600" rows="3"></textarea></label><button class="btn" type="submit">Submit review</button><p id="reviewMessage" class="form-message"></p></form><div id="reviewList" class="review-list"></div></section>
+<section id="contact" class="section contact"><div><p class="eyebrow">GET IN TOUCH</p><h2 data-i18n="contact">Contact</h2><p>📍 Filidooro, Ashewa Meda</p><p>🚚 Delivery available</p><p>☎ <a href="tel:0923444289">0923444289</a></p><p>✈ <a href="https://t.me/Jo_fashio" target="_blank" rel="noreferrer">@Jo_fashio</a></p></div><div class="contact-box"><h3>JO-FASHION</h3><p>Your Style, Your Identity.</p><a class="btn" href="https://wa.me/251923444289?text=Hello%20JO-FASHION%2C%20I%20need%20help%20with%20an%20order." target="_blank" rel="noreferrer">WhatsApp us</a><a class="text-link" href="https://t.me/Jo_fashio" target="_blank" rel="noreferrer">Telegram ↗</a></div></section>
 </main>
-<footer>© <span id="year"></span> JO-FASHION. All rights reserved.</footer>
+<footer><div class="footer-brand"><b>JO-FASHION</b><span>Your Style, Your Identity.</span></div><nav class="footer-links"><a href="about.html">About Us</a><a href="contact.html">Contact Us</a><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms & Conditions</a><a href="returns.html">Return & Refund</a><a href="delivery.html">Delivery Information</a><a href="admin.html">Secure Admin Login</a></nav><p>© <span id="year"></span> JO-FASHION. All rights reserved.</p></footer>
 
 <div id="cartDrawer" class="drawer"><div class="drawer-head"><h2>Your Cart</h2><button id="cartClose" class="icon-btn">✕</button></div><div id="cartItems"></div><div class="cart-bottom"><div class="total-line"><span>Total</span><strong id="cartTotal">0 ETB</strong></div><button id="checkoutOpen" class="btn full">Proceed to checkout</button></div></div>
 <div id="overlay" class="overlay"></div>
@@ -43,4 +44,5 @@
  <p class="muted small">Your order is saved for store confirmation. Do not send money to an unverified account; confirm payment details with JO-FASHION first.</p>
  <div class="total-line"><span>Order total</span><strong id="checkoutTotal">0 ETB</strong></div><button class="btn full" type="submit">Place order</button><p id="checkoutMessage" class="form-message"></p>
 </form></dialog>
+<dialog id="receiptDialog" class="modal receipt-modal"><button class="modal-close" data-close="receiptDialog">✕</button><div id="receiptContent"></div><button id="printReceipt" class="btn full" type="button">Print / Save as PDF</button></dialog>
 </body></html>

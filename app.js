@@ -1,1062 +1,136 @@
 (() => {
-  "use strict";
-
-  // =====================================
-  // SUPABASE CONFIGURATION
-  // =====================================
-
   const cfg = window.JO_CONFIG || {};
-
-  const ready =
-    cfg.SUPABASE_URL?.startsWith("https://") &&
-    cfg.SUPABASE_ANON_KEY &&
-    !/YOUR_|PLACEHOLDER/i.test(cfg.SUPABASE_ANON_KEY);
-
-  const db = ready && window.supabase
-    ? window.supabase.createClient(
-        cfg.SUPABASE_URL,
-        cfg.SUPABASE_ANON_KEY
-      )
-    : null;
-
-  const $ = selector => document.querySelector(selector);
-
-  // =====================================
-  // DOM ELEMENT CHECK
-  // =====================================
-
-  function requiredElement(selector) {
-    const element = $(selector);
-
-    if (!element) {
-      console.error(`Missing HTML element: ${selector}`);
-    }
-
-    return element;
-  }
-
-  // =====================================
-  // CATEGORIES
-  // =====================================
-
+  const ready = cfg.SUPABASE_URL?.startsWith("https://") &&
+    cfg.SUPABASE_ANON_KEY && !/YOUR_|PLACEHOLDER/i.test(cfg.SUPABASE_ANON_KEY);
+  const db = ready && window.supabase ? window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY) : null;
+  const $ = s => document.querySelector(s);
   const categories = [
-    ["Shirts", "👔"],
-    ["T-Shirts", "👕"],
-    ["Trousers", "👖"],
-    ["Joggers", "🏃"],
-    ["Hoodies", "🧥"],
-    ["Jackets", "🧥"],
-    ["Sweaters", "🧶"],
-    ["Shoes", "👟"],
-    ["Tracksuits", "🥋"],
-    ["Formal Wear", "🤵"],
-    ["Accessories", "🧢"],
-    ["Shorts", "🩳"]
+    ["Shirts","👔"],["T-Shirts","👕"],["Trousers","👖"],["Joggers","🏃"],
+    ["Hoodies","🧥"],["Jackets","🧥"],["Sweaters","🧶"],["Shoes","👟"],
+    ["Tracksuits","🥋"],["Formal Wear","🤵"],["Accessories","🧢"],["Shorts","🩳"]
   ];
-
-  // =====================================
-  // APPLICATION DATA
-  // =====================================
-
-  let products = [];
-  let selected = null;
-
-  let cart = [];
-
-  try {
-    const savedCart = JSON.parse(
-      localStorage.getItem("jf_cart") || "[]"
-    );
-
-    cart = Array.isArray(savedCart) ? savedCart : [];
-  } catch (error) {
-    cart = [];
-    localStorage.removeItem("jf_cart");
+  let products=[], cart=JSON.parse(localStorage.getItem("jf_cart")||"[]"), selected=null;
+  const money=n=>`${Number(n||0).toLocaleString()} ETB`;
+  const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const toast=t=>{let x=document.createElement("div");x.textContent=t;x.style="position:fixed;z-index:99;bottom:20px;left:50%;transform:translateX(-50%);background:#062417;color:white;padding:13px 20px;border-radius:30px";document.body.append(x);setTimeout(()=>x.remove(),2600)};
+  function persist(){localStorage.setItem("jf_cart",JSON.stringify(cart));renderCart()}
+  function image(p){return p.image_url?`<img src="${esc(p.image_url)}" alt="${esc(p.name)}" loading="lazy">`:`<div class="image-placeholder">👕</div>`}
+  function renderCategories(){
+    const html=categories.map(([n,ic])=>`<button class="category-card" data-category="${esc(n)}"><span class="cat-icon">${ic}</span>${esc(n)}</button>`).join("");
+    $("#categoryGrid").innerHTML=html;
+    $("#categoryGrid").querySelectorAll("button").forEach(b=>b.onclick=()=>{ $("#categoryFilter").value=b.dataset.category; renderProducts(); $("#shop").scrollIntoView({behavior:"smooth"});});
+    $("#categoryFilter").innerHTML='<option value="">All categories</option>'+categories.map(([n])=>`<option>${esc(n)}</option>`).join("");
   }
-
-  // =====================================
-  // HELPERS
-  // =====================================
-
-  const money = amount =>
-    `${Number(amount || 0).toLocaleString()} ETB`;
-
-  const esc = value =>
-    String(value ?? "").replace(/[&<>"']/g, char => ({
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#39;"
-    }[char]));
-
-  function toast(message) {
-    const element = document.createElement("div");
-
-    element.textContent = message;
-
-    element.style.cssText = `
-      position:fixed;
-      z-index:9999;
-      bottom:20px;
-      left:50%;
-      transform:translateX(-50%);
-      background:#062417;
-      color:white;
-      padding:13px 20px;
-      border-radius:30px;
-      box-shadow:0 5px 20px #0005;
-      max-width:90%;
-      text-align:center;
-    `;
-
-    document.body.appendChild(element);
-
-    setTimeout(() => element.remove(), 3000);
+  function renderProducts(){
+    let list=[...products], q=$("#searchInput").value.trim().toLowerCase(), cat=$("#categoryFilter").value, sort=$("#sortFilter").value;
+    if(q)list=list.filter(p=>(p.name+" "+p.category+" "+(p.description||"")).toLowerCase().includes(q));
+    if(cat)list=list.filter(p=>p.category===cat);
+    if(sort==="low")list.sort((a,b)=>a.price-b.price); else if(sort==="high")list.sort((a,b)=>b.price-a.price); else list.sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+    $("#productTotal").textContent=`${list.length} products`;
+    $("#productGrid").innerHTML=list.length?list.map(p=>`<article class="product-card">
+      <div class="product-image" data-detail="${p.id}">${image(p)}</div>
+      <div class="product-info"><div class="product-meta">${esc(p.category)} · ${Number(p.stock)} in stock</div>
+      <h3>${esc(p.name)}</h3><div class="price">${money(p.price)}</div>
+      <div class="product-actions"><button data-order="${p.id}">Order Now</button><button data-cart="${p.id}">Add to Cart</button></div></div></article>`).join(""):`<p class="muted">${db?"No products yet. Please check back soon.":"Connect Supabase in config.js to load products."}</p>`;
+    $("#productGrid").querySelectorAll("[data-detail]").forEach(b=>b.onclick=()=>showDetail(b.dataset.detail));
+    $("#productGrid").querySelectorAll("[data-order]").forEach(b=>b.onclick=()=>showDetail(b.dataset.order,true));
+    $("#productGrid").querySelectorAll("[data-cart]").forEach(b=>b.onclick=()=>showDetail(b.dataset.cart,false,true));
   }
-
-  function persist() {
-    localStorage.setItem(
-      "jf_cart",
-      JSON.stringify(cart)
-    );
-
-    renderCart();
+  async function loadProducts(){
+    if(!db){$("#productGrid").innerHTML='<p class="muted">Supabase is not configured. Add your Project URL and Publishable key in config.js.</p>';return}
+    const {data,error}=await db.from("products").select("*").eq("is_active",true).order("created_at",{ascending:false});
+    if(error){$("#productGrid").innerHTML=`<p class="form-message error">Could not load products: ${esc(error.message)}</p>`;return}
+    products=data||[];renderProducts();
   }
-
-  function image(product) {
-    return product.image_url
-      ? `
-        <img
-          src="${esc(product.image_url)}"
-          alt="${esc(product.name)}"
-          loading="lazy"
-        >
-      `
-      : `<div class="image-placeholder">👕</div>`;
-  }
-
-  // =====================================
-  // CATEGORIES
-  // =====================================
-
-  function renderCategories() {
-    const categoryGrid = $("#categoryGrid");
-    const categoryFilter = $("#categoryFilter");
-
-    if (!categoryGrid || !categoryFilter) return;
-
-    categoryGrid.innerHTML = categories.map(([name, icon]) => `
-      <button
-        class="category-card"
-        data-category="${esc(name)}"
-        type="button"
-      >
-        <span class="cat-icon">${icon}</span>
-        ${esc(name)}
-      </button>
-    `).join("");
-
-    categoryGrid.querySelectorAll("button").forEach(button => {
-      button.addEventListener("click", () => {
-        categoryFilter.value = button.dataset.category;
-
-        renderProducts();
-
-        $("#shop")?.scrollIntoView({
-          behavior: "smooth"
-        });
-      });
-    });
-
-    categoryFilter.innerHTML =
-      '<option value="">All categories</option>' +
-      categories.map(([name]) => `
-        <option value="${esc(name)}">${esc(name)}</option>
-      `).join("");
-  }
-
-  // =====================================
-  // PRODUCTS
-  // =====================================
-
-  function renderProducts() {
-    const grid = $("#productGrid");
-
-    if (!grid) return;
-
-    let list = [...products];
-
-    const search = $("#searchInput")?.value
-      ?.trim()
-      .toLowerCase() || "";
-
-    const category = $("#categoryFilter")?.value || "";
-    const sort = $("#sortFilter")?.value || "";
-
-    if (search) {
-      list = list.filter(product =>
-        (
-          product.name + " " +
-          product.category + " " +
-          (product.description || "")
-        ).toLowerCase().includes(search)
-      );
-    }
-
-    if (category) {
-      list = list.filter(
-        product => product.category === category
-      );
-    }
-
-    if (sort === "low") {
-      list.sort((a, b) => Number(a.price) - Number(b.price));
-    } else if (sort === "high") {
-      list.sort((a, b) => Number(b.price) - Number(a.price));
-    } else {
-      list.sort((a, b) =>
-        new Date(b.created_at) - new Date(a.created_at)
-      );
-    }
-
-    const total = $("#productTotal");
-
-    if (total) {
-      total.textContent = `${list.length} products`;
-    }
-
-    grid.innerHTML = list.length
-      ? list.map(product => `
-        <article class="product-card">
-
-          <div
-            class="product-image"
-            data-detail="${esc(product.id)}"
-          >
-            ${image(product)}
-          </div>
-
-          <div class="product-info">
-
-            <div class="product-meta">
-              ${esc(product.category)}
-              · ${Number(product.stock)} in stock
-            </div>
-
-            <h3>${esc(product.name)}</h3>
-
-            <div class="price">
-              ${money(product.price)}
-            </div>
-
-            <div class="product-actions">
-
-              <button
-                type="button"
-                data-order="${esc(product.id)}"
-                ${Number(product.stock) <= 0 ? "disabled" : ""}
-              >
-                Order Now
-              </button>
-
-              <button
-                type="button"
-                data-cart="${esc(product.id)}"
-                ${Number(product.stock) <= 0 ? "disabled" : ""}
-              >
-                Add to Cart
-              </button>
-
-            </div>
-
-          </div>
-        </article>
-      `).join("")
-      : `
-        <p class="muted">
-          ${db
-            ? "No products yet. Please check back soon."
-            : "Connect Supabase in config.js to load products."
-          }
-        </p>
-      `;
-
-    grid.querySelectorAll("[data-detail]").forEach(button => {
-      button.onclick = () =>
-        showDetail(button.dataset.detail);
-    });
-
-    grid.querySelectorAll("[data-order]").forEach(button => {
-      button.onclick = () =>
-        showDetail(button.dataset.order, true);
-    });
-
-    grid.querySelectorAll("[data-cart]").forEach(button => {
-      button.onclick = () =>
-        showDetail(button.dataset.cart, false, true);
-    });
-  }
-
-  // =====================================
-  // LOAD PRODUCTS FROM SUPABASE
-  // =====================================
-
-  async function loadProducts() {
-    const grid = $("#productGrid");
-
-    if (!db) {
-      if (grid) {
-        grid.innerHTML = `
-          <p class="form-message error">
-            Supabase is not configured.
-            Check your config.js file.
-          </p>
-        `;
-      }
-
-      return;
-    }
-
-    if (grid) {
-      grid.innerHTML = `
-        <p class="muted">Loading products...</p>
-      `;
-    }
-
-    const { data, error } = await db
-      .from("products")
-      .select("*")
-      .eq("is_active", true)
-      .order("created_at", { ascending: false });
-
-    if (error) {
-      console.error("Product loading error:", error);
-
-      if (grid) {
-        grid.innerHTML = `
-          <p class="form-message error">
-            Could not load products:
-            ${esc(error.message)}
-          </p>
-        `;
-      }
-
-      return;
-    }
-
-    products = data || [];
-
-    renderProducts();
-  }
-
-  // =====================================
-  // PRODUCT DETAILS
-  // =====================================
-
-  function showDetail(id, order = false, add = false) {
-    selected = products.find(
-      product => product.id === id
-    );
-
-    if (!selected) return;
-
-    const product = selected;
-
-    const sizes = Array.isArray(product.sizes) &&
-      product.sizes.length
-        ? product.sizes
-        : ["S", "M", "L", "XL", "XXL"];
-
-    const colors = Array.isArray(product.colors) &&
-      product.colors.length
-        ? product.colors
-        : ["Not specified"];
-
-    const detail = $("#productDetail");
-    const dialog = $("#productDialog");
-
-    if (!detail || !dialog) {
-      toast("Product detail section is missing.");
-      return;
-    }
-
-    detail.innerHTML = `
-      <div class="detail-layout">
-
-        <div>
-          ${image(product)}
-        </div>
-
-        <div>
-
-          <p class="eyebrow">
-            ${esc(product.category)}
-          </p>
-
-          <h2>${esc(product.name)}</h2>
-
-          <h3 class="price">
-            ${money(product.price)}
-          </h3>
-
-          <p>
-            ${esc(product.description || "")}
-          </p>
-
-          <p class="muted">
-            Available stock:
-            ${Number(product.stock)}
-          </p>
-
-          <form id="choiceForm" class="form">
-
-            <label>
-              Size
-
-              <select name="size" required>
-                ${sizes.map(size => `
-                  <option value="${esc(size)}">
-                    ${esc(size)}
-                  </option>
-                `).join("")}
-              </select>
-            </label>
-
-            <label>
-              Color
-
-              <select name="color" required>
-                ${colors.map(color => `
-                  <option value="${esc(color)}">
-                    ${esc(color)}
-                  </option>
-                `).join("")}
-              </select>
-            </label>
-
-            <label>
-              Quantity
-
-              <input
-                name="quantity"
-                type="number"
-                min="1"
-                max="${Number(product.stock)}"
-                value="1"
-                required
-              >
-            </label>
-
-            <button
-              class="btn full"
-              type="submit"
-              ${Number(product.stock) <= 0 ? "disabled" : ""}
-            >
-              ${order
-                ? "Continue to Order"
-                : add
-                  ? "Add to Cart"
-                  : "Add to Cart"
-              }
-            </button>
-
-          </form>
-
-        </div>
-      </div>
-    `;
-
-    dialog.showModal();
-
-    $("#choiceForm").onsubmit = event => {
-      event.preventDefault();
-
-      const formData = new FormData(event.currentTarget);
-
-      const quantity = Number(formData.get("quantity"));
-
-      const item = {
-        product_id: product.id,
-        name: product.name,
-        price: Number(product.price),
-        image_url: product.image_url,
-        size: formData.get("size"),
-        color: formData.get("color"),
-        quantity
-      };
-
-      if (
-        !Number.isInteger(quantity) ||
-        quantity < 1 ||
-        quantity > Number(product.stock)
-      ) {
-        toast("Please select a valid quantity.");
-        return;
-      }
-
-      if (order) {
-        // Order Now: proceed with this product only.
-        cart = [item];
-
-        persist();
-
-        dialog.close();
-
-        openCheckout();
-
-        return;
-      }
-
-      const existing = cart.find(x =>
-        x.product_id === item.product_id &&
-        x.size === item.size &&
-        x.color === item.color
-      );
-
-      const newQuantity =
-        (existing?.quantity || 0) + item.quantity;
-
-      if (newQuantity > Number(product.stock)) {
-        toast("Not enough stock available.");
-        return;
-      }
-
-      if (existing) {
-        existing.quantity = newQuantity;
-      } else {
-        cart.push(item);
-      }
-
-      persist();
-
-      dialog.close();
-
-      toast("Added to cart successfully.");
+  function showDetail(id,order=false,add=false){
+    selected=products.find(p=>p.id===id); if(!selected)return;
+    const p=selected, sizes=p.sizes?.length?p.sizes:["S","M","L","XL","XXL"], colors=p.colors?.length?p.colors:["Not specified"];
+    $("#productDetail").innerHTML=`<div class="detail-layout"><div>${image(p)}</div><div><p class="eyebrow">${esc(p.category)}</p><h2>${esc(p.name)}</h2><h3 class="price">${money(p.price)}</h3><p>${esc(p.description||"")}</p><p class="muted">Available stock: ${p.stock}</p>
+      <form id="choiceForm" class="form"><label>Size<select name="size" required>${sizes.map(x=>`<option>${esc(x)}</option>`).join("")}</select></label>
+      <label>Color<select name="color" required>${colors.map(x=>`<option>${esc(x)}</option>`).join("")}</select></label>
+      <label>Quantity<input name="quantity" type="number" min="1" max="${Math.max(1,p.stock)}" value="1" required></label>
+      <button class="btn full" type="submit">${add?"Add to Cart":order?"Continue to Order":"Add to Cart"}</button></form></div></div>`;
+    $("#productDialog").showModal();
+    $("#choiceForm").onsubmit=e=>{e.preventDefault();let fd=new FormData(e.currentTarget), item={product_id:p.id,name:p.name,price:Number(p.price),image_url:p.image_url,size:fd.get("size"),color:fd.get("color"),quantity:Number(fd.get("quantity"))};
+      if(item.quantity>p.stock){toast("Not enough stock available.");return}
+      if(order){cart=[item];persist();$("#productDialog").close();openCheckout()}
+      else {let old=cart.find(x=>x.product_id===item.product_id&&x.size===item.size&&x.color===item.color);if(old)old.quantity+=item.quantity;else cart.push(item);persist();$("#productDialog").close();toast("Added to cart");}
     };
   }
-
-  // =====================================
-  // SHOPPING CART
-  // =====================================
-
-  function renderCart() {
-    const countElement = $("#cartCount");
-    const itemsElement = $("#cartItems");
-
-    if (!countElement || !itemsElement) return;
-
-    const count = cart.reduce(
-      (sum, item) => sum + Number(item.quantity || 0),
-      0
-    );
-
-    countElement.textContent = count;
-
-    itemsElement.innerHTML = cart.length
-      ? cart.map((item, index) => `
-        <div class="cart-row">
-
-          ${item.image_url
-            ? `<img src="${esc(item.image_url)}" alt="${esc(item.name)}">`
-            : "👕"
-          }
-
-          <div class="grow">
-
-            <b>${esc(item.name)}</b>
-
-            <div class="muted">
-              ${esc(item.size)} /
-              ${esc(item.color)}
-              · ${money(item.price)}
-            </div>
-
-            <div class="qty">
-
-              <button
-                type="button"
-                data-dec="${index}"
-              >−</button>
-
-              ${Number(item.quantity)}
-
-              <button
-                type="button"
-                data-inc="${index}"
-              >+</button>
-
-            </div>
-
-          </div>
-
-          <button
-            type="button"
-            data-remove="${index}"
-          >
-            Remove
-          </button>
-
-        </div>
-      `).join("")
-      : '<p class="muted">Your cart is empty.</p>';
-
-    const total = cart.reduce(
-      (sum, item) =>
-        sum + Number(item.price) * Number(item.quantity),
-      0
-    );
-
-    if ($("#cartTotal")) {
-      $("#cartTotal").textContent = money(total);
-    }
-
-    if ($("#checkoutTotal")) {
-      $("#checkoutTotal").textContent = money(total);
-    }
-
-    itemsElement.querySelectorAll("[data-dec]").forEach(button => {
-      button.onclick = () => {
-        const index = Number(button.dataset.dec);
-
-        cart[index].quantity--;
-
-        if (cart[index].quantity < 1) {
-          cart.splice(index, 1);
-        }
-
-        persist();
-      };
-    });
-
-    itemsElement.querySelectorAll("[data-inc]").forEach(button => {
-      button.onclick = () => {
-        const index = Number(button.dataset.inc);
-        const item = cart[index];
-
-        const product = products.find(
-          p => p.id === item.product_id
-        );
-
-        if (
-          product &&
-          item.quantity >= Number(product.stock)
-        ) {
-          toast("Maximum available stock reached.");
-          return;
-        }
-
-        item.quantity++;
-
-        persist();
-      };
-    });
-
-    itemsElement.querySelectorAll("[data-remove]").forEach(button => {
-      button.onclick = () => {
-        cart.splice(Number(button.dataset.remove), 1);
-
-        persist();
-      };
-    });
+  function renderCart(){
+    $("#cartCount").textContent=cart.reduce((s,x)=>s+x.quantity,0);
+    $("#cartItems").innerHTML=cart.length?cart.map((x,i)=>`<div class="cart-row">${x.image_url?`<img src="${esc(x.image_url)}">`:"👕"}<div class="grow"><b>${esc(x.name)}</b><div class="muted">${esc(x.size)} / ${esc(x.color)} · ${money(x.price)}</div><div class="qty"><button data-dec="${i}">−</button>${x.quantity}<button data-inc="${i}">+</button></div></div><button data-remove="${i}">Remove</button></div>`).join(""):'<p class="muted">Your cart is empty.</p>';
+    const total=cart.reduce((s,x)=>s+x.price*x.quantity,0);$("#cartTotal").textContent=money(total);$("#checkoutTotal").textContent=money(total);
+    $("#cartItems").querySelectorAll("[data-dec]").forEach(b=>b.onclick=()=>{let x=cart[+b.dataset.dec];x.quantity--;if(x.quantity<1)cart.splice(+b.dataset.dec,1);persist()});
+    $("#cartItems").querySelectorAll("[data-inc]").forEach(b=>b.onclick=()=>{cart[+b.dataset.inc].quantity++;persist()});
+    $("#cartItems").querySelectorAll("[data-remove]").forEach(b=>b.onclick=()=>{cart.splice(+b.dataset.remove,1);persist()});
   }
-
-  // =====================================
-  // CHECKOUT
-  // =====================================
-
-  function openCheckout() {
-    if (!cart.length) {
-      toast("Your cart is empty.");
-      return;
-    }
-
-    const dialog = $("#checkoutDialog");
-
-    if (!dialog) {
-      toast("Checkout form is missing.");
-      return;
-    }
-
-    const total = cart.reduce(
-      (sum, item) =>
-        sum + Number(item.price) * Number(item.quantity),
-      0
-    );
-
-    if ($("#checkoutTotal")) {
-      $("#checkoutTotal").textContent = money(total);
-    }
-
-    dialog.showModal();
+  function openCheckout(){if(!cart.length){toast("Your cart is empty.");return}$("#checkoutTotal").textContent=money(cart.reduce((s,x)=>s+x.price*x.quantity,0));$("#checkoutDialog").showModal()}
+  const receiptText={
+    en:{title:"ORDER RECEIPT",status:"PENDING PAYMENT VERIFICATION",customer:"Customer",phone:"Phone",address:"Delivery address",payment:"Payment method",items:"Order items",total:"Total",thanks:"Thank you for choosing JO-FASHION!",success:"Your order has been submitted successfully.",note:"This confirms order submission, not payment approval.",print:"Print / Save as PDF"},
+    om:{title:"RAGAA AJAAJIBAA",status:"MIRKANEESSI KAFFALTII EEGAMA JIRA",customer:"Maqaa maamilaa",phone:"Bilbila",address:"Teessoo geejjibaa",payment:"Mala kaffaltii",items:"Meeshaalee ajajaman",total:"Waliigala",thanks:"JO-FASHION filachuu keessaniif galatoomaa!",success:"Ajajni keessan milkaa’inaan galmaa’eera.",note:"Kun galmee ajajaa mirkaneessa; kaffaltiin mirkanaa'e jechuu miti.",print:"Maxxansi / PDF godhi"},
+    am:{title:"የትዕዛዝ ደረሰኝ",status:"ክፍያ ማረጋገጫ በመጠባበቅ ላይ",customer:"የደንበኛ ስም",phone:"ስልክ",address:"የማድረሻ አድራሻ",payment:"የክፍያ ዘዴ",items:"የታዘዙ ዕቃዎች",total:"ጠቅላላ",thanks:"JO-FASHIONን ስለመረጡ እናመሰግናለን!",success:"ትዕዛዝዎ በተሳካ ሁኔታ ተልኳል።",note:"ይህ የትዕዛዝ መላክን ያረጋግጣል፤ ክፍያ መጽደቁን አያረጋግጥም።",print:"አትም / PDF አስቀምጥ"}
+  };
+  function showReceipt(order,customer){
+    const lang=localStorage.getItem("jf_lang")||"en", t=receiptText[lang]||receiptText.en;
+    const lines=order.items.map(x=>`<tr><td>${esc(x.name)}<small>${esc(x.size)} / ${esc(x.color)} × ${x.quantity}</small></td><td>${money(x.price*x.quantity)}</td></tr>`).join("");
+    const date=new Date().toLocaleString(lang==="om"?"om-ET":lang==="am"?"am-ET":"en-ET");
+    $("#receiptContent").innerHTML=`<article class="receipt-paper"><h1>JO-<span>FASHION</span></h1><p class="receipt-tag">YOUR STYLE, YOUR IDENTITY.</p><h2>${t.title}</h2><p class="receipt-id">Order ID: ${esc(order.id)}</p><p class="receipt-status">${t.status}</p><p><b>${t.customer}:</b> ${esc(customer.name)}</p><p><b>${t.phone}:</b> ${esc(customer.phone)}</p><p><b>${t.address}:</b> ${esc(customer.address)}</p><p><b>${t.payment}:</b> ${esc(customer.payment)}</p><p><b>Date:</b> ${esc(date)}</p><h3>${t.items}</h3><table><tbody>${lines}</tbody></table><div class="receipt-total"><span>${t.total}</span><b>${money(order.total)}</b></div><h3>${t.success}</h3><p>${t.thanks}</p><p class="receipt-sign">JO-FASHION</p><small>${t.note}</small></article>`;
+    $("#printReceipt").textContent=t.print; $("#receiptDialog").showModal();
   }
+  function printReceipt(){const paper=$("#receiptContent").innerHTML, w=window.open("","_blank","width=760,height=900");if(!w){toast("Allow pop-ups to print your receipt.");return;}w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>JO-FASHION Receipt</title><style>body{font:15px Arial;background:#f2f4f8;padding:24px}.receipt-paper{max-width:600px;margin:auto;background:#fff;padding:32px;border-top:8px solid #16a34a}.receipt-paper h1{font-size:30px}.receipt-paper h1 span{color:#e11d2e}.receipt-tag{color:#777;letter-spacing:2px;font-size:11px}.receipt-id{font-size:20px;color:#16a34a;font-weight:bold;overflow-wrap:anywhere}.receipt-status{font-weight:bold;color:#e11d2e}.receipt-paper table{width:100%;border-collapse:collapse}.receipt-paper td{padding:10px 4px;border-bottom:1px solid #ddd}.receipt-paper td:last-child{text-align:right}.receipt-paper small{display:block;color:#777;margin-top:4px}.receipt-total{display:flex;justify-content:space-between;padding:16px 0;font-size:20px;border-bottom:1px solid #ddd}.receipt-sign{font:italic 25px cursive;color:#16a34a}@media print{body{background:white;padding:0}}</style></head><body>${paper}<script>window.onload=()=>window.print()<\/script></body></html>`);w.document.close();}
 
-  // =====================================
-  // PLACE ORDER
-  // =====================================
-
-  async function placeOrder(event) {
-    event.preventDefault();
-
-    if (!db) {
-      toast("Supabase is not configured.");
-      return;
-    }
-
-    if (!cart.length) {
-      toast("Your cart is empty.");
-      return;
-    }
-
-    const form = event.currentTarget;
-    const button = form.querySelector('[type="submit"]');
-    const message = $("#checkoutMessage");
-
-    button.disabled = true;
-
-    message.textContent = "Submitting your order...";
-    message.className = "form-message";
-
-    let proofPath = null;
-
-    try {
-      // ---------------------------------
-      // VERIFY PRODUCTS AND STOCK
-      // ---------------------------------
-
-      const ids = [
-        ...new Set(cart.map(item => item.product_id))
-      ];
-
-      const {
-        data: liveProducts,
-        error: readError
-      } = await db
-        .from("products")
-        .select("id,name,price,stock,is_active")
-        .in("id", ids);
-
-      if (readError) throw readError;
-
-      const verified = cart.map(item => {
-        const product = liveProducts.find(
-          p => p.id === item.product_id
-        );
-
-        if (
-          !product ||
-          !product.is_active ||
-          Number(product.stock) < Number(item.quantity)
-        ) {
-          throw new Error(
-            `${item.name} is unavailable or has insufficient stock.`
-          );
-        }
-
-        return {
-          ...item,
-          name: product.name,
-          price: Number(product.price)
-        };
-      });
-
-      const total = verified.reduce(
-        (sum, item) =>
-          sum + item.price * item.quantity,
-        0
-      );
-
-      // ---------------------------------
-      // READ FORM DATA
-      // ---------------------------------
-
-      const formData = new FormData(form);
-
-      const customerName =
-        String(formData.get("customer_name") || "").trim();
-
-      const phone =
-        String(formData.get("phone") || "").trim();
-
-      const address =
-        String(formData.get("address") || "").trim();
-
-      const paymentMethod =
-        String(formData.get("payment_method") || "").trim();
-
-      if (!customerName || !phone || !address || !paymentMethod) {
-        throw new Error(
-          "Please complete all required checkout fields."
-        );
+  async function placeOrder(e){
+    e.preventDefault();if(!db){toast("Supabase is not configured.");return}
+    const form=e.currentTarget, btn=form.querySelector('[type="submit"]'), msg=$("#checkoutMessage");btn.disabled=true;msg.textContent="Submitting order…";msg.className="form-message";
+    try{
+      // Re-read prices and stock from Supabase immediately before order submission.
+      const ids=[...new Set(cart.map(x=>x.product_id))];
+      const {data:live,error:readErr}=await db.from("products").select("id,name,price,stock,is_active").in("id",ids);
+      if(readErr)throw readErr;
+      const verified=cart.map(x=>{let p=live.find(y=>y.id===x.product_id);if(!p||!p.is_active||p.stock<x.quantity)throw Error(`${x.name} is unavailable or has insufficient stock.`);return {...x,name:p.name,price:Number(p.price)}});
+      const total=verified.reduce((s,x)=>s+x.price*x.quantity,0), fd=new FormData(form), proof=fd.get("payment_proof");let proofPath=null;
+      const customer={name:fd.get("customer_name"),phone:fd.get("phone"),address:fd.get("address"),payment:fd.get("payment_method")};
+      if(proof&&proof.size){
+        if(!["image/jpeg","image/png","image/webp"].includes(proof.type)||proof.size>5*1024*1024)throw Error("Payment screenshot must be JPG, PNG or WEBP and under 5 MB.");
+        proofPath=`${crypto.randomUUID()}-${proof.name.replace(/[^a-zA-Z0-9._-]/g,"_")}`;
+        const {error:upErr}=await db.storage.from("payment-proofs").upload(proofPath,proof,{contentType:proof.type,upsert:false});if(upErr)throw upErr;
       }
-
-      // ---------------------------------
-      // PAYMENT PROOF UPLOAD
-      // ---------------------------------
-
-      const proof = formData.get("payment_proof");
-
-      if (proof && proof.size > 0) {
-        const allowedTypes = [
-          "image/jpeg",
-          "image/png",
-          "image/webp"
-        ];
-
-        if (!allowedTypes.includes(proof.type)) {
-          throw new Error(
-            "Payment screenshot must be JPG, PNG or WEBP."
-          );
-        }
-
-        if (proof.size > 5 * 1024 * 1024) {
-          throw new Error(
-            "Payment screenshot must be under 5 MB."
-          );
-        }
-
-        const safeName = proof.name.replace(
-          /[^a-zA-Z0-9._-]/g,
-          "_"
-        );
-
-        proofPath =
-          `${crypto.randomUUID()}-${safeName}`;
-
-        const { error: uploadError } = await db
-          .storage
-          .from("payment-proofs")
-          .upload(proofPath, proof, {
-            contentType: proof.type,
-            upsert: false
-          });
-
-        if (uploadError) throw uploadError;
-      }
-
-      // ---------------------------------
-      // INSERT ORDER INTO SUPABASE
-      // ---------------------------------
-
-      const {
-        data,
-        error
-      } = await db
-        .from("orders")
-        .insert({
-          customer_name: customerName,
-          phone: phone,
-          address: address,
-          payment_method: paymentMethod,
-          payment_note: formData.get("payment_note") || "",
-          payment_proof_path: proofPath,
-
-          items: verified.map(item => ({
-            product_id: item.product_id,
-            name: item.name,
-            price: item.price,
-            size: item.size,
-            color: item.color,
-            quantity: item.quantity
-          })),
-
-          total: total,
-          status: "pending"
-        })
-        .select("order_number")
-        .single();
-
-      if (error) throw error;
-
-      // ---------------------------------
-      // DISPLAY ONLY ORDER NUMBER
-      // ---------------------------------
-
-      if (data?.order_number == null) {
-        throw new Error(
-          "Order was saved, but the order number was not generated. Please contact the store."
-        );
-      }
-
-      const orderNumber = String(
-        data.order_number
-      ).padStart(4, "0");
-
-      // ---------------------------------
-      // CLEAR CART
-      // ---------------------------------
-
-      cart = [];
-
-      persist();
-
-      form.reset();
-
-      // ---------------------------------
-      // SUCCESS MESSAGE
-      // ---------------------------------
-
-      message.textContent =
-        `Order received! Your order number is ${orderNumber}. The store will contact you to confirm.`;
-
-      message.className = "form-message success";
-
-      toast(
-        `Order #${orderNumber} submitted successfully.`
-      );
-
-    } catch (error) {
-      console.error("Order submission error:", error);
-
-      // Remove payment proof if order failed.
-      if (proofPath) {
-        const { error: removeError } = await db
-          .storage
-          .from("payment-proofs")
-          .remove([proofPath]);
-
-        if (removeError) {
-          console.error(
-            "Payment proof cleanup error:",
-            removeError
-          );
-        }
-      }
-
-      message.textContent =
-        error.message || "Could not submit order.";
-
-      message.className = "form-message error";
-
-    } finally {
-      button.disabled = false;
-    }
+      const {data,error}=await db.from("orders").insert({customer_name:fd.get("customer_name"),phone:fd.get("phone"),address:fd.get("address"),payment_method:fd.get("payment_method"),payment_note:fd.get("payment_note")||"",payment_proof_path:proofPath,items:verified.map(x=>({product_id:x.product_id,name:x.name,price:x.price,size:x.size,color:x.color,quantity:x.quantity})),total,status:"pending"}).select("id").single();
+      if(error)throw error;
+      const receiptOrder={id:data.id,items:verified,total};
+      cart=[];persist();form.reset();msg.textContent=`Order received! Your order number is ${data.id}.`;msg.className="form-message";
+      $("#checkoutDialog").close();showReceipt(receiptOrder,customer);toast("Order submitted successfully.");
+    }catch(err){msg.textContent=err.message||"Could not submit order.";msg.className="form-message error"}
+    finally{btn.disabled=false}
   }
-
-  // =====================================
-  // LANGUAGE
-  // =====================================
-
-  function setLang(lang) {
-    const dictionaries = {
-      en: {
-        home: "Home",
-        shop: "Shop",
-        categories: "Categories",
-        contact: "Contact",
-        delivery: "Delivery available",
-        heroText: "Discover your next look with JO-FASHION.",
-        shopNow: "Shop Now →"
-      },
-
-      om: {
-        home: "Mana",
-        shop: "Uffata",
-        categories: "Gosa Uffataa",
-        contact: "Nu Qunnamaa",
-        delivery: "Geejibni ni jira",
-        heroText: "Bifa uffannaa kee JO-FASHION waliin argadhu.",
-        shopNow: "Amma Bitaa →"
-      },
-
-      am: {
-        home: "መነሻ",
-        shop: "ሱቅ",
-        categories: "የልብስ ዓይነቶች",
-        contact: "ያግኙን",
-        delivery: "የዴሊቨሪ አገልግሎት አለ",
-        heroText: "የሚያምር አለባበስዎን ከJO-FASHION ያግኙ።",
-        shopNow: "አሁን ይግዙ →"
-      }
-    };
-
-    document.querySelectorAll("[data-i18n]").forEach(element => {
-      const key = element.dataset.i18n;
-
-      if (dictionaries[lang]?.[key]) {
-        element.textContent = dictionaries[lang][key];
-      }
-    });
-
-    document.documentElement.lang = lang;
-
-    localStorage.setItem("jf_lang", lang);
+  async function loadHero(){
+    if(!db)return;const art=$("#heroArt");
+    const {data:slides,error}=await db.from("hero_slides").select("id,image_url,sort_order").eq("is_active",true).order("sort_order",{ascending:true});
+    let images=(slides||[]).map(x=>x.image_url).filter(Boolean);
+    if(!images.length){const {data}=await db.from("site_settings").select("value").eq("key","hero_image_url").maybeSingle();if(data?.value)images=[data.value];}
+    if(!images.length)return;
+    let current=0;const show=()=>{art.style.backgroundImage=`linear-gradient(90deg,rgba(0,0,0,.40),rgba(0,0,0,.08)),url("${String(images[current]).replace(/["\\]/g,"")}")`;art.classList.add("has-hero-image");art.setAttribute("aria-label",`Fashion slide ${current+1} of ${images.length}`);};
+    show();if(images.length>1)setInterval(()=>{current=(current+1)%images.length;show();},5000);
   }
-
-  // =====================================
-  // INITIALIZE WEBSITE
-  // =====================================
-
-  function initialize() {
-    if ($("#year")) {
-      $("#year").textContent = new Date().getFullYear();
-    }
-
-    renderCategories();
-    renderCart();
-
-    loadProducts();
-
-    if ($("#searchInput")) {
-      $("#searchInput").oninput = renderProducts;
-    }
-
-    if ($("#categoryFilter")) {
-      $("#categoryFilter").onchange = renderProducts;
-    }
-
-    if ($("#sortFilter")) {
-      $("#sortFilter").onchange = renderProducts;
-    }
-
-    if ($("#cartToggle")) {
-      $("#cartToggle").onclick = () =>
-        $("#cartDrawer")?.classList.add("open");
-    }
-
-    if ($("#cartClose")) {
-      $("#cartClose").onclick = () =>
-        $("#cartDrawer")?.classList.remove("open");
-    }
-
-    if ($("#overlay")) {
-      $("#overlay").onclick = () =>
-        $("#cartDrawer")?.classList.remove("open");
-    }
-
-    if ($("#checkoutOpen")) {
-      $("#checkoutOpen").onclick = () => {
-        $("#cartDrawer")?.classList.remove("open");
-
-        openCheckout();
-      };
-    }
-
-    if ($("#checkoutForm")) {
-      $("#checkoutForm").onsubmit = placeOrder;
-    }
-
-    document.querySelectorAll("[data-close]").forEach(button => {
-      button.onclick = () => {
-        const dialog = $("#" + button.dataset.close);
-
-        dialog?.close();
-      };
-    });
-
-    const language = $("#language");
-
-    if (language) {
-      language.value =
-        localStorage.getItem("jf_lang") || "en";
-
-      language.onchange = event =>
-        setLang(event.target.value);
-
-      setLang(language.value);
-    }
+  async function loadReviews(){
+    if(!db)return;const {data,error}=await db.from("reviews").select("id,customer_name,rating,comment,created_at").eq("is_approved",true).order("created_at",{ascending:false}).limit(12);
+    if(error)return;$("#reviewList").innerHTML=(data||[]).map(r=>`<article class="review-card"><b>${esc(r.customer_name)}</b><span class="review-stars">${"★".repeat(r.rating)}${"☆".repeat(5-r.rating)}</span><p>${esc(r.comment)}</p></article>`).join("")||'<p class="muted">Be the first to leave a review.</p>';
   }
-
-  initialize();
-
+  async function submitReview(e){e.preventDefault();const form=e.currentTarget,msg=$("#reviewMessage");if(!db){msg.textContent="Store connection is not configured.";return;}const fd=new FormData(form);const {error}=await db.from("reviews").insert({customer_name:fd.get("customer_name"),rating:Number(fd.get("rating")),comment:fd.get("comment"),is_approved:false});msg.textContent=error?error.message:"Thank you! Your review will appear after approval.";msg.className=error?"form-message error":"form-message";if(!error)form.reset();}
+  function setLang(lang){
+    const dict={
+      en:{home:"Home",shop:"Shop",categories:"Categories",contact:"Contact",delivery:"Delivery available",heroText:"Discover your next look with JO-FASHION.",shopNow:"Shop Now →"},
+      om:{home:"Mana",shop:"Uffata",categories:"Gosa Uffataa",contact:"Nu Qunnamaa",delivery:"Geejibni ni jira",heroText:"Bifa uffannaa kee JO-FASHION waliin argadhu.",shopNow:"Amma Bitaa →"},
+      am:{home:"መነሻ",shop:"ሱቅ",categories:"የልብስ ዓይነቶች",contact:"ያግኙን",delivery:"የዴሊቨሪ አገልግሎት አለ",heroText:"የሚያምር አለባበስዎን ከJO-FASHION ያግኙ።",shopNow:"አሁን ይግዙ →"}
+    };document.querySelectorAll("[data-i18n]").forEach(el=>{let k=el.dataset.i18n;if(dict[lang]?.[k])el.textContent=dict[lang][k]});document.documentElement.lang=lang;localStorage.setItem("jf_lang",lang);
+  }
+  $("#year").textContent=new Date().getFullYear();renderCategories();renderCart();loadProducts();loadHero();loadReviews();$("#reviewForm").onsubmit=submitReview;
+  $("#searchInput").oninput=renderProducts;$("#categoryFilter").onchange=renderProducts;$("#sortFilter").onchange=renderProducts;
+  $("#cartToggle").onclick=()=>$("#cartDrawer").classList.add("open");$("#cartClose").onclick=()=>$("#cartDrawer").classList.remove("open");$("#overlay").onclick=()=>$("#cartDrawer").classList.remove("open");
+  $("#checkoutOpen").onclick=()=>{ $("#cartDrawer").classList.remove("open");openCheckout()};$("#checkoutForm").onsubmit=placeOrder;
+  document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>$("#"+b.dataset.close).close());
+  $("#printReceipt").onclick=printReceipt;
+  $("#language").value=localStorage.getItem("jf_lang")||"en";$("#language").onchange=e=>setLang(e.target.value);setLang($("#language").value);
+  $("#searchToggle").onclick=()=>{$("#shop").scrollIntoView({behavior:"smooth"});$("#searchInput").focus()};
 })();
