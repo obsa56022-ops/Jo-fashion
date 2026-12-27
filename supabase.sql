@@ -131,23 +131,24 @@ create policy "Admins update hero images" on storage.objects for update to authe
 drop policy if exists "Admins delete hero images" on storage.objects;
 create policy "Admins delete hero images" on storage.objects for delete to authenticated using (bucket_id='hero-images' and public.is_jo_admin());
 
-
--- FIX: grant SQL privileges as well as RLS policies for customer reviews.
--- RLS controls which rows are visible; GRANT controls whether the role can access the table at all.
+-- IMPORTANT: PostgreSQL table privileges are separate from RLS policies.
+-- These GRANT statements fix PostgREST: permission denied for table reviews.
 grant usage on schema public to anon, authenticated;
 grant select, insert on table public.reviews to anon, authenticated;
 grant update, delete on table public.reviews to authenticated;
 
--- Require uploaded payment proof for every new checkout order.
--- NOT VALID preserves legacy rows but enforces this rule for all new/updated rows.
-do $$ begin
-  if not exists (
-    select 1 from pg_constraint
-    where conname = 'orders_require_payment_proof'
-      and conrelid = 'public.orders'::regclass
-  ) then
-    alter table public.orders
-      add constraint orders_require_payment_proof
-      check (payment_proof_path is not null) not valid;
-  end if;
-end $$;
+-- Reassert the intended RLS rules (GRANT does not bypass RLS).
+alter table public.reviews enable row level security;
+drop policy if exists "Public submit reviews" on public.reviews;
+create policy "Public submit reviews" on public.reviews
+  for insert to anon, authenticated
+  with check (is_approved = false);
+drop policy if exists "Public read approved reviews" on public.reviews;
+create policy "Public read approved reviews" on public.reviews
+  for select to anon, authenticated
+  using (is_approved = true or public.is_jo_admin());
+drop policy if exists "Admins manage reviews" on public.reviews;
+create policy "Admins manage reviews" on public.reviews
+  for all to authenticated
+  using (public.is_jo_admin())
+  with check (public.is_jo_admin());

@@ -25,9 +25,8 @@ IMPORTANT
 - Public reviews are held for admin approval before display.
 - Keep secrets out of browser files and public repositories.
 
-
-LATEST CHECKOUT + REVIEWS FIX
-1. Open Supabase Dashboard > SQL Editor.
-2. Run the complete updated supabase.sql file. This grants the required table privileges for customer reviews while keeping the RLS approval rules.
-3. New orders now require every checkout field, a transaction reference, and a JPG/PNG/WEBP payment screenshot (max 5 MB). The Place Order button stays disabled until the form is complete and the proof image is selected.
-4. The database also rejects new orders that do not include a payment proof path. Existing historical orders are preserved.
+REVIEWS PERMISSION FIX
+If the website displays "permission denied for table reviews", open
+Supabase Dashboard > SQL Editor > New query. Run FIX-REVIEWS-PERMISSION.sql.
+This adds PostgreSQL GRANT privileges as well as the RLS policies. RLS policies
+alone do not grant table privileges. Then reload the website (hard refresh).
