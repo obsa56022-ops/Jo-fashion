@@ -105,13 +105,23 @@
     finally{btn.disabled=false}
   }
   async function loadHero(){
-    if(!db)return;const art=$("#heroArt");
-    const {data:slides,error}=await db.from("hero_slides").select("id,image_url,sort_order").eq("is_active",true).order("sort_order",{ascending:true});
+    const hero=$("#home"), art=$("#heroArt");
+    if(!hero||!art)return;
+    if(!db)return;
+    const {data:slides}=await db.from("hero_slides").select("id,image_url,sort_order").eq("is_active",true).order("sort_order",{ascending:true});
     let images=(slides||[]).map(x=>x.image_url).filter(Boolean);
     if(!images.length){const {data}=await db.from("site_settings").select("value").eq("key","hero_image_url").maybeSingle();if(data?.value)images=[data.value];}
     if(!images.length)return;
-    let current=0;const show=()=>{art.style.backgroundImage=`linear-gradient(90deg,rgba(0,0,0,.40),rgba(0,0,0,.08)),url("${String(images[current]).replace(/["\\]/g,"")}")`;art.classList.add("has-hero-image");art.setAttribute("aria-label",`Fashion slide ${current+1} of ${images.length}`);};
-    show();if(images.length>1)setInterval(()=>{current=(current+1)%images.length;show();},5000);
+    let current=0;
+    const show=()=>{
+      const safeUrl=String(images[current]).replace(/["\\]/g,"");
+      art.style.backgroundImage=`url("${safeUrl}")`;
+      art.classList.add("has-hero-image");
+      hero.classList.add("has-hero-slideshow");
+      art.setAttribute("aria-label",`Fashion slide ${current+1} of ${images.length}`);
+    };
+    show();
+    if(images.length>1)setInterval(()=>{current=(current+1)%images.length;show();},5000);
   }
   async function loadReviews(){
     if(!db)return;const {data,error}=await db.from("reviews").select("id,customer_name,rating,comment,created_at").eq("is_approved",true).order("created_at",{ascending:false}).limit(12);
