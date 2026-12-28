@@ -116,7 +116,7 @@
     const show=()=>{
       const safeUrl=String(images[current]).replace(/["\\]/g,"");
       art.style.backgroundImage=`url("${safeUrl}")`;
-      art.classList.add("has-hero-image");
+      art.classList.add("has-hero-image1");
       hero.classList.add("has-hero-slideshow");
       art.setAttribute("aria-label",`Fashion slide ${current+1} of ${images.length}`);
     };
