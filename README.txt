@@ -32,3 +32,5 @@ This adds PostgreSQL GRANT privileges as well as the RLS policies. RLS policies
 alone do not grant table privileges. Then reload the website (hard refresh).
 
 HERO SLIDES PERMISSION FIX: If you see "permission denied for table hero_slides", run FIX-HERO-SLIDES-PERMISSION.sql in Supabase SQL Editor. The full supabase.sql also includes these grants.
+
+Order IDs shown to customers and admins use the same short sequential format: 00001, 00002, 00003, etc. The database UUID remains internal.
