@@ -107,21 +107,53 @@
   async function loadHero(){
     const hero=$("#home"), art=$("#heroArt");
     if(!hero||!art)return;
-    if(!db)return;
-    const {data:slides}=await db.from("hero_slides").select("id,image_url,sort_order").eq("is_active",true).order("sort_order",{ascending:true});
-    let images=(slides||[]).map(x=>x.image_url).filter(Boolean);
-    if(!images.length){const {data}=await db.from("site_settings").select("value").eq("key","hero_image_url").maybeSingle();if(data?.value)images=[data.value];}
-    if(!images.length)return;
+
+    // The supplied reference photo is the safe local fallback.
+    // Active Supabase hero_slides replace it automatically when available.
+    let images=["hero-photo.jpg"];
+
+    if(db){
+      try{
+        const {data:slides,error}=await db
+          .from("hero_slides")
+          .select("id,image_url,sort_order")
+          .eq("is_active",true)
+          .order("sort_order",{ascending:true});
+
+        if(error) console.warn("Hero slideshow could not load:",error.message);
+
+        const remote=(slides||[]).map(x=>x.image_url).filter(Boolean);
+        if(remote.length){
+          images=remote;
+        }else{
+          const {data:setting}=await db
+            .from("site_settings")
+            .select("value")
+            .eq("key","hero_image_url")
+            .maybeSingle();
+          if(setting?.value) images=[setting.value];
+        }
+      }catch(err){
+        console.warn("Using local hero photo:",err);
+      }
+    }
+
     let current=0;
     const show=()=>{
       const safeUrl=String(images[current]).replace(/["\\]/g,"");
       art.style.backgroundImage=`url("${safeUrl}")`;
-      art.classList.add("has-hero-image1");
+      art.classList.add("has-hero-image");
       hero.classList.add("has-hero-slideshow");
       art.setAttribute("aria-label",`Fashion slide ${current+1} of ${images.length}`);
     };
+
     show();
-    if(images.length>1)setInterval(()=>{current=(current+1)%images.length;show();},5000);
+    if(images.length>1){
+      setInterval(()=>{
+        current=(current+1)%images.length;
+        show();
+      },5000);
+    }
   }
   async function loadReviews(){
     if(!db)return;const {data,error}=await db.from("reviews").select("id,customer_name,rating,comment,created_at").eq("is_approved",true).order("created_at",{ascending:false}).limit(12);
