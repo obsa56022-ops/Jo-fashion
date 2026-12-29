@@ -34,13 +34,5 @@
 .admin-order-items{margin:10px 0 16px;padding-left:22px;line-height:1.7;color:var(--ink,#171717)}
 .admin-order-items li{margin:4px 0}
 
-
-/* Checkout payment accounts: reveal selected method and blur the rest. */
-.payment-accounts{display:grid;gap:10px;margin:4px 0 8px;padding:12px;background:#f7f7f5;border:1px solid #e3e3df;border-radius:12px}
-.payment-account{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px;border:1px solid #deded9;border-radius:9px;background:#fff;transition:filter .2s,opacity .2s,transform .2s}
-.payment-account p{margin:5px 0;color:#666;font-size:12px}.account-number{display:inline-block;font-size:18px;letter-spacing:1px;color:#111;margin-top:3px}
-.payment-account.is-blurred{filter:blur(3px);opacity:.38;user-select:none;pointer-events:none;transform:scale(.99)}
-.payment-account.is-selected{border:2px solid #16a34a;box-shadow:0 4px 15px #16a34a1c}
-.copy-account{flex-shrink:0;border:0;border-radius:7px;padding:10px 13px;background:#111;color:#fff;font-weight:700;cursor:pointer}.copy-account:hover{background:#16a34a;color:#fff}
-.payment-account-hint{font-size:11px;color:#666;margin:0;line-height:1.5}
-@media(max-width:480px){.payment-account{align-items:flex-start;flex-direction:column}.copy-account{width:100%}.account-number{font-size:16px}}
+/* HUCCUU-BRAND customer reception */
+.reception{background:#f7f8f7}.reception-form{max-width:680px;margin:22px 0;padding:22px;background:#fff;border:1px solid #e1e7e2;border-radius:14px}.reception-form textarea,.reception-reply textarea{font:inherit;padding:11px;border:1px solid #cbd5ce;border-radius:7px;width:100%;resize:vertical}.reception-links{display:flex;gap:12px;flex-wrap:wrap}.reception-reply{display:grid;gap:10px;margin-top:14px}.reception-reply label{display:grid;gap:7px;font-weight:700}

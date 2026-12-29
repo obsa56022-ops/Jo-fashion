@@ -67,18 +67,18 @@
   }
   function openCheckout(){if(!cart.length){toast("Your cart is empty.");return}$("#checkoutTotal").textContent=money(cart.reduce((s,x)=>s+x.price*x.quantity,0));$("#checkoutDialog").showModal()}
   const receiptText={
-    en:{title:"ORDER RECEIPT",status:"PENDING PAYMENT VERIFICATION",customer:"Customer",phone:"Phone",address:"Delivery address",payment:"Payment method",items:"Order items",total:"Total",thanks:"Thank you for choosing JO-FASHION!",success:"Your order has been submitted successfully.",note:"This confirms order submission, not payment approval.",print:"Print / Save as PDF"},
-    om:{title:"RAGAA AJAAJIBAA",status:"MIRKANEESSI KAFFALTII EEGAMA JIRA",customer:"Maqaa maamilaa",phone:"Bilbila",address:"Teessoo geejjibaa",payment:"Mala kaffaltii",items:"Meeshaalee ajajaman",total:"Waliigala",thanks:"JO-FASHION filachuu keessaniif galatoomaa!",success:"Ajajni keessan milkaa’inaan galmaa’eera.",note:"Kun galmee ajajaa mirkaneessa; kaffaltiin mirkanaa'e jechuu miti.",print:"Maxxansi / PDF godhi"},
-    am:{title:"የትዕዛዝ ደረሰኝ",status:"ክፍያ ማረጋገጫ በመጠባበቅ ላይ",customer:"የደንበኛ ስም",phone:"ስልክ",address:"የማድረሻ አድራሻ",payment:"የክፍያ ዘዴ",items:"የታዘዙ ዕቃዎች",total:"ጠቅላላ",thanks:"JO-FASHIONን ስለመረጡ እናመሰግናለን!",success:"ትዕዛዝዎ በተሳካ ሁኔታ ተልኳል።",note:"ይህ የትዕዛዝ መላክን ያረጋግጣል፤ ክፍያ መጽደቁን አያረጋግጥም።",print:"አትም / PDF አስቀምጥ"}
+    en:{title:"ORDER RECEIPT",status:"PENDING PAYMENT VERIFICATION",customer:"Customer",phone:"Phone",address:"Delivery address",payment:"Payment method",items:"Order items",total:"Total",thanks:"Thank you for choosing HUCCUU-BRAND!",success:"Your order has been submitted successfully.",note:"This confirms order submission, not payment approval.",print:"Print / Save as PDF"},
+    om:{title:"RAGAA AJAAJIBAA",status:"MIRKANEESSI KAFFALTII EEGAMA JIRA",customer:"Maqaa maamilaa",phone:"Bilbila",address:"Teessoo geejjibaa",payment:"Mala kaffaltii",items:"Meeshaalee ajajaman",total:"Waliigala",thanks:"HUCCUU-BRAND filachuu keessaniif galatoomaa!",success:"Ajajni keessan milkaa’inaan galmaa’eera.",note:"Kun galmee ajajaa mirkaneessa; kaffaltiin mirkanaa'e jechuu miti.",print:"Maxxansi / PDF godhi"},
+    am:{title:"የትዕዛዝ ደረሰኝ",status:"ክፍያ ማረጋገጫ በመጠባበቅ ላይ",customer:"የደንበኛ ስም",phone:"ስልክ",address:"የማድረሻ አድራሻ",payment:"የክፍያ ዘዴ",items:"የታዘዙ ዕቃዎች",total:"ጠቅላላ",thanks:"HUCCUU-BRANDን ስለመረጡ እናመሰግናለን!",success:"ትዕዛዝዎ በተሳካ ሁኔታ ተልኳል።",note:"ይህ የትዕዛዝ መላክን ያረጋግጣል፤ ክፍያ መጽደቁን አያረጋግጥም።",print:"አትም / PDF አስቀምጥ"}
   };
   function showReceipt(order,customer){
     const lang=localStorage.getItem("jf_lang")||"en", t=receiptText[lang]||receiptText.en;
     const lines=order.items.map(x=>`<tr><td>${esc(x.name)}<small>${esc(x.size)} / ${esc(x.color)} × ${x.quantity}</small></td><td>${money(x.price*x.quantity)}</td></tr>`).join("");
     const date=new Date().toLocaleString(lang==="om"?"om-ET":lang==="am"?"am-ET":"en-ET");
-    $("#receiptContent").innerHTML=`<article class="receipt-paper"><h1>JO-<span>FASHION</span></h1><p class="receipt-tag">YOUR STYLE, YOUR IDENTITY.</p><h2>${t.title}</h2><p class="receipt-id">Order ID: ${String(order.order_no ?? 0).padStart(5,"0")}</p><p class="receipt-status">${t.status}</p><p><b>${t.customer}:</b> ${esc(customer.name)}</p><p><b>${t.phone}:</b> ${esc(customer.phone)}</p><p><b>${t.address}:</b> ${esc(customer.address)}</p><p><b>${t.payment}:</b> ${esc(customer.payment)}</p><p><b>Date:</b> ${esc(date)}</p><h3>${t.items}</h3><table><tbody>${lines}</tbody></table><div class="receipt-total"><span>${t.total}</span><b>${money(order.total)}</b></div><h3>${t.success}</h3><p>${t.thanks}</p><p class="receipt-sign">JO-FASHION</p><small>${t.note}</small></article>`;
+    $("#receiptContent").innerHTML=`<article class="receipt-paper"><h1>HUCCUU-<span>BRAND</span></h1><p class="receipt-tag">YOUR STYLE, YOUR IDENTITY.</p><h2>${t.title}</h2><p class="receipt-id">Order ID: ${String(order.order_no ?? 0).padStart(5,"0")}</p><p class="receipt-status">${t.status}</p><p><b>${t.customer}:</b> ${esc(customer.name)}</p><p><b>${t.phone}:</b> ${esc(customer.phone)}</p><p><b>${t.address}:</b> ${esc(customer.address)}</p><p><b>${t.payment}:</b> ${esc(customer.payment)}</p><p><b>Date:</b> ${esc(date)}</p><h3>${t.items}</h3><table><tbody>${lines}</tbody></table><div class="receipt-total"><span>${t.total}</span><b>${money(order.total)}</b></div><h3>${t.success}</h3><p>${t.thanks}</p><p class="receipt-sign">HUCCUU-BRAND</p><small>${t.note}</small></article>`;
     $("#printReceipt").textContent=t.print; $("#receiptDialog").showModal();
   }
-  function printReceipt(){const paper=$("#receiptContent").innerHTML, w=window.open("","_blank","width=760,height=900");if(!w){toast("Allow pop-ups to print your receipt.");return;}w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>JO-FASHION Receipt</title><style>body{font:15px Arial;background:#f2f4f8;padding:24px}.receipt-paper{max-width:600px;margin:auto;background:#fff;padding:32px;border-top:8px solid #16a34a}.receipt-paper h1{font-size:30px}.receipt-paper h1 span{color:#e11d2e}.receipt-tag{color:#777;letter-spacing:2px;font-size:11px}.receipt-id{font-size:20px;color:#16a34a;font-weight:bold;overflow-wrap:anywhere}.receipt-status{font-weight:bold;color:#e11d2e}.receipt-paper table{width:100%;border-collapse:collapse}.receipt-paper td{padding:10px 4px;border-bottom:1px solid #ddd}.receipt-paper td:last-child{text-align:right}.receipt-paper small{display:block;color:#777;margin-top:4px}.receipt-total{display:flex;justify-content:space-between;padding:16px 0;font-size:20px;border-bottom:1px solid #ddd}.receipt-sign{font:italic 25px cursive;color:#16a34a}@media print{body{background:white;padding:0}}</style></head><body>${paper}<script>window.onload=()=>window.print()<\/script></body></html>`);w.document.close();}
+  function printReceipt(){const paper=$("#receiptContent").innerHTML, w=window.open("","_blank","width=760,height=900");if(!w){toast("Allow pop-ups to print your receipt.");return;}w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>HUCCUU-BRAND Receipt</title><style>body{font:15px Arial;background:#f2f4f8;padding:24px}.receipt-paper{max-width:600px;margin:auto;background:#fff;padding:32px;border-top:8px solid #16a34a}.receipt-paper h1{font-size:30px}.receipt-paper h1 span{color:#e11d2e}.receipt-tag{color:#777;letter-spacing:2px;font-size:11px}.receipt-id{font-size:20px;color:#16a34a;font-weight:bold;overflow-wrap:anywhere}.receipt-status{font-weight:bold;color:#e11d2e}.receipt-paper table{width:100%;border-collapse:collapse}.receipt-paper td{padding:10px 4px;border-bottom:1px solid #ddd}.receipt-paper td:last-child{text-align:right}.receipt-paper small{display:block;color:#777;margin-top:4px}.receipt-total{display:flex;justify-content:space-between;padding:16px 0;font-size:20px;border-bottom:1px solid #ddd}.receipt-sign{font:italic 25px cursive;color:#16a34a}@media print{body{background:white;padding:0}}</style></head><body>${paper}<script>window.onload=()=>window.print()<\/script></body></html>`);w.document.close();}
 
   async function placeOrder(e){
     e.preventDefault();if(!db){toast("Supabase is not configured.");return}
@@ -127,34 +127,18 @@
     if(!db)return;const {data,error}=await db.from("reviews").select("id,customer_name,rating,comment,created_at").eq("is_approved",true).order("created_at",{ascending:false}).limit(12);
     if(error)return;$("#reviewList").innerHTML=(data||[]).map(r=>`<article class="review-card"><b>${esc(r.customer_name)}</b><span class="review-stars">${"★".repeat(r.rating)}${"☆".repeat(5-r.rating)}</span><p>${esc(r.comment)}</p></article>`).join("")||'<p class="muted">Be the first to leave a review.</p>';
   }
+  async function submitReception(e){e.preventDefault();const form=e.currentTarget,msg=$("#receptionMessage"),btn=form.querySelector('[type="submit"]');if(!db){msg.textContent="Store connection is not configured.";msg.className="form-message error";return;}const fd=new FormData(form);btn.disabled=true;msg.textContent="Sending message…";try{const {error}=await db.from("customer_messages").insert({customer_name:fd.get("customer_name"),phone:fd.get("phone"),message_type:fd.get("message_type"),message:fd.get("message")});if(error)throw error;form.reset();msg.textContent="Thank you. Your message has been sent to HUCCUU-BRAND customer support.";msg.className="form-message";}catch(err){msg.textContent=err.message||"Could not send message.";msg.className="form-message error";}finally{btn.disabled=false;}}
   async function submitReview(e){e.preventDefault();const form=e.currentTarget,msg=$("#reviewMessage");if(!db){msg.textContent="Store connection is not configured.";return;}const fd=new FormData(form);const {error}=await db.from("reviews").insert({customer_name:fd.get("customer_name"),rating:Number(fd.get("rating")),comment:fd.get("comment"),is_approved:false});msg.textContent=error?error.message:"Thank you! Your review will appear after approval.";msg.className=error?"form-message error":"form-message";if(!error)form.reset();}
   function setLang(lang){
     const dict={
-      en:{home:"Home",shop:"Shop",categories:"Categories",contact:"Contact",delivery:"Delivery available",heroText:"Discover your next look with JO-FASHION.",shopNow:"Shop Now →"},
-      om:{home:"Mana",shop:"Uffata",categories:"Gosa Uffataa",contact:"Nu Qunnamaa",delivery:"Geejibni ni jira",heroText:"Bifa uffannaa kee JO-FASHION waliin argadhu.",shopNow:"Amma Bitaa →"},
-      am:{home:"መነሻ",shop:"ሱቅ",categories:"የልብስ ዓይነቶች",contact:"ያግኙን",delivery:"የዴሊቨሪ አገልግሎት አለ",heroText:"የሚያምር አለባበስዎን ከJO-FASHION ያግኙ።",shopNow:"አሁን ይግዙ →"}
+      en:{home:"Home",shop:"Shop",categories:"Categories",contact:"Contact",delivery:"Delivery available",heroText:"Discover your next look with HUCCUU-BRAND.",shopNow:"Shop Now →"},
+      om:{home:"Mana",shop:"Uffata",categories:"Gosa Uffataa",contact:"Nu Qunnamaa",delivery:"Geejibni ni jira",heroText:"Bifa uffannaa kee HUCCUU-BRAND waliin argadhu.",shopNow:"Amma Bitaa →"},
+      am:{home:"መነሻ",shop:"ሱቅ",categories:"የልብስ ዓይነቶች",contact:"ያግኙን",delivery:"የዴሊቨሪ አገልግሎት አለ",heroText:"የሚያምር አለባበስዎን ከHUCCUU-BRAND ያግኙ።",shopNow:"አሁን ይግዙ →"}
     };document.querySelectorAll("[data-i18n]").forEach(el=>{let k=el.dataset.i18n;if(dict[lang]?.[k])el.textContent=dict[lang][k]});document.documentElement.lang=lang;localStorage.setItem("jf_lang",lang);
   }
-  $("#year").textContent=new Date().getFullYear();renderCategories();renderCart();loadProducts();loadHero();loadReviews();$("#reviewForm").onsubmit=submitReview;
+  $("#year").textContent=new Date().getFullYear();renderCategories();renderCart();loadProducts();loadHero();loadReviews();$("#reviewForm").onsubmit=submitReview;$("#receptionForm").onsubmit=submitReception;
   $("#searchInput").oninput=renderProducts;$("#categoryFilter").onchange=renderProducts;$("#sortFilter").onchange=renderProducts;
   $("#cartToggle").onclick=()=>$("#cartDrawer").classList.add("open");$("#cartClose").onclick=()=>$("#cartDrawer").classList.remove("open");$("#overlay").onclick=()=>$("#cartDrawer").classList.remove("open");
-  function updatePaymentAccounts(){
-    const selectedMethod=$("#checkoutForm [name=payment_method]").value;
-    document.querySelectorAll("[data-payment-account]").forEach(card=>{
-      const active=card.dataset.paymentAccount===selectedMethod;
-      card.classList.toggle("is-selected",active);card.classList.toggle("is-blurred",!active);
-      card.setAttribute("aria-hidden",String(!active));
-    });
-    const panel=$("#paymentAccounts");if(panel)panel.classList.toggle("has-selection",["CBE","Awash","BoA","Telebirr"].includes(selectedMethod));
-  }
-  async function copyAccount(button){
-    const value=button.dataset.copy;
-    try{await navigator.clipboard.writeText(value)}catch(_){const input=document.createElement("textarea");input.value=value;document.body.append(input);input.select();document.execCommand("copy");input.remove();}
-    button.textContent="✓ Copied";toast("Account number copied.");setTimeout(()=>button.textContent="📋 Copy",1800);
-  }
-  $("#checkoutForm [name=payment_method]").addEventListener("change",updatePaymentAccounts);
-  document.querySelectorAll(".copy-account").forEach(button=>button.addEventListener("click",()=>copyAccount(button)));
-  updatePaymentAccounts();
   $("#checkoutOpen").onclick=()=>{ $("#cartDrawer").classList.remove("open");openCheckout()};$("#checkoutForm").onsubmit=placeOrder;
   document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>$("#"+b.dataset.close).close());
   $("#printReceipt").onclick=printReceipt;
