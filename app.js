@@ -128,6 +128,17 @@
     if(error)return;$("#reviewList").innerHTML=(data||[]).map(r=>`<article class="review-card"><b>${esc(r.customer_name)}</b><span class="review-stars">${"★".repeat(r.rating)}${"☆".repeat(5-r.rating)}</span><p>${esc(r.comment)}</p></article>`).join("")||'<p class="muted">Be the first to leave a review.</p>';
   }
   async function submitReview(e){e.preventDefault();const form=e.currentTarget,msg=$("#reviewMessage");if(!db){msg.textContent="Store connection is not configured.";return;}const fd=new FormData(form);const {error}=await db.from("reviews").insert({customer_name:fd.get("customer_name"),rating:Number(fd.get("rating")),comment:fd.get("comment"),is_approved:false});msg.textContent=error?error.message:"Thank you! Your review will appear after approval.";msg.className=error?"form-message error":"form-message";if(!error)form.reset();}
+  async function submitCustomerMessage(e){
+    e.preventDefault();const form=e.currentTarget,msg=$("#customerMessageStatus");
+    if(!db){msg.textContent="Store connection is not configured. Please contact us by phone or WhatsApp.";msg.className="form-message error";return;}
+    const fd=new FormData(form),button=form.querySelector('button[type="submit"]');button.disabled=true;button.textContent="Sending…";msg.textContent="";
+    try{
+      const {error}=await db.from("customer_messages").insert({customer_name:String(fd.get("customer_name")).trim(),phone:String(fd.get("phone")).trim(),message:String(fd.get("message")).trim(),message_type:"Question"});
+      if(error)throw error;
+      form.reset();msg.textContent="Thank you! Your message has been sent to HUCCUU-BRAND.";msg.className="form-message";
+    }catch(err){msg.textContent=err?.message||"Could not send your message. Please try again.";msg.className="form-message error";}
+    finally{button.disabled=false;button.textContent="Send message";}
+  }
   function setLang(lang){
     const dict={
       en:{home:"Home",shop:"Shop",categories:"Categories",contact:"Contact",delivery:"Delivery available",heroText:"Discover your next look with HUCCUU-BRAND.",shopNow:"Shop Now →"},
@@ -136,6 +147,9 @@
     };document.querySelectorAll("[data-i18n]").forEach(el=>{let k=el.dataset.i18n;if(dict[lang]?.[k])el.textContent=dict[lang][k]});document.documentElement.lang=lang;localStorage.setItem("jf_lang",lang);
   }
   $("#year").textContent=new Date().getFullYear();renderCategories();renderCart();loadProducts();loadHero();loadReviews();$("#reviewForm").onsubmit=submitReview;
+  const chatToggle=$("#customerChatToggle"),chatPanel=$("#customerChatPanel");
+  function setCustomerChat(open){chatPanel.hidden=!open;chatToggle.setAttribute("aria-expanded",String(open));if(open)chatPanel.querySelector('input[name="customer_name"]').focus();}
+  chatToggle.onclick=()=>setCustomerChat(chatPanel.hidden);$("#customerChatClose").onclick=()=>setCustomerChat(false);$("#customerMessageForm").onsubmit=submitCustomerMessage;
   $("#searchInput").oninput=renderProducts;$("#categoryFilter").onchange=renderProducts;$("#sortFilter").onchange=renderProducts;
   $("#cartToggle").onclick=()=>$("#cartDrawer").classList.add("open");$("#cartClose").onclick=()=>$("#cartDrawer").classList.remove("open");$("#overlay").onclick=()=>$("#cartDrawer").classList.remove("open");
   function updatePaymentAccounts(){
@@ -144,7 +158,6 @@
       const active=card.dataset.paymentAccount===selectedMethod;
       card.classList.toggle("is-selected",active);card.classList.toggle("is-blurred",!active);
       card.setAttribute("aria-hidden",String(!active));
-      card.querySelectorAll("button").forEach(button=>{button.disabled=!active;button.tabIndex=active?0:-1;});
     });
     const panel=$("#paymentAccounts");if(panel)panel.classList.toggle("has-selection",["CBE","Awash","BoA","Telebirr"].includes(selectedMethod));
   }
