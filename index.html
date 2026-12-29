@@ -19,7 +19,7 @@
 <main>
 <section id="home" class="hero">
   <div class="hero-copy"><p class="eyebrow">PREMIUM MEN'S FASHION</p><h1>Dress Better.<br><em>Live Better.</em></h1><p data-i18n="heroText">Discover your next look with HUCCUU-BRAND.</p><a class="btn" href="#shop" data-i18n="shopNow">Shop Now →</a></div>
-  <div class="hero-art" id="heroArt"><div class="hero-circle">HB</div><div class="hero-caption">STYLE<br>STARTS HERE</div></div>
+  <div class="hero-art" id="heroArt"><div class="hero-circle">JF</div><div class="hero-caption">STYLE<br>STARTS HERE</div></div>
 </section>
 <section id="categories" class="section"><div class="section-title"><div><p class="eyebrow">FIND YOUR STYLE</p><h2 data-i18n="categories">Categories</h2></div></div><div id="categoryGrid" class="category-grid"></div></section>
 <section id="shop" class="section shop-section">
@@ -38,10 +38,17 @@
 <dialog id="productDialog" class="modal"><button class="modal-close" data-close="productDialog">✕</button><div id="productDetail"></div></dialog>
 <dialog id="checkoutDialog" class="modal"><button class="modal-close" data-close="checkoutDialog">✕</button><h2>Complete your order</h2><form id="checkoutForm" class="form">
  <label>Full name<input name="customer_name" required minlength="2"></label><label>Phone number<input name="phone" required pattern="[0-9+ ]{9,16}" placeholder="09XXXXXXXX"></label><label>Delivery address<input name="address" required></label>
- <label>Payment method<select name="payment_method" required><option value="">Choose payment</option><option>CBE</option><option>Telebirr</option><option>Awash</option><option>Cash on delivery (confirm first)</option></select></label>
+ <label>Payment method<select name="payment_method" required><option value="">Choose payment</option><option value="CBE">CBE</option><option value="Awash">Awash</option><option value="BoA">BoA</option><option value="Telebirr">Telebirr</option><option value="Cash on Delivery">Cash on Delivery (confirm first)</option></select></label>
+ <section id="paymentAccounts" class="payment-accounts" aria-label="Payment account details">
+  <h3>Payment account details</h3><p class="muted small">Choose a payment method above. Only the matching account details will be shown clearly.</p>
+  <article class="payment-account is-blurred" data-payment-account="CBE"><b>Commercial Bank of Ethiopia (CBE)</b><p>Account name: Yohaannis Oljiraa (Yohanis Oljira)</p><strong class="account-number">1000131367957</strong><button type="button" class="copy-account" data-copy="1000131367957">📋 Copy</button></article>
+  <article class="payment-account is-blurred" data-payment-account="Awash"><b>Awash Bank</b><p>Account name: Yohaannis Oljiraa (Yohanis Oljira)</p><strong class="account-number">013200489623100</strong><button type="button" class="copy-account" data-copy="013200489623100">📋 Copy</button></article>
+  <article class="payment-account is-blurred" data-payment-account="BoA"><b>Bank of Abyssinia (BoA)</b><p>Account name: Yohaannis Oljiraa (Yohanis Oljira)</p><strong class="account-number">259478707</strong><button type="button" class="copy-account" data-copy="259478707">📋 Copy</button></article>
+  <article class="payment-account is-blurred" data-payment-account="Telebirr"><b>Telebirr</b><p>Account name: Yohanis Oljira · Phone: 0923444289</p><strong class="account-number">0923444289</strong><button type="button" class="copy-account" data-copy="0923444289">📋 Copy</button></article>
+ </section>
  <label>Payment reference / note<input name="payment_note" placeholder="Optional transaction reference"></label>
  <label>Payment screenshot (optional)<input name="payment_proof" type="file" accept="image/*"></label>
- <p class="muted small">Your order is saved for store confirmation. Do not send money to an unverified account; confirm payment details with HUCCUU-BRAND first.</p>
+ <p class="muted small">Your order is saved for store confirmation. Transfer only to the account shown for your selected payment method. Account name: Yohanis Oljira.</p>
  <div class="total-line"><span>Order total</span><strong id="checkoutTotal">0 ETB</strong></div><button class="btn full" type="submit">Place order</button><p id="checkoutMessage" class="form-message"></p>
 </form></dialog>
 <dialog id="receiptDialog" class="modal receipt-modal"><button class="modal-close" data-close="receiptDialog">✕</button><div id="receiptContent"></div><button id="printReceipt" class="btn full" type="button">Print / Save as PDF</button></dialog>

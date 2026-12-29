@@ -144,6 +144,7 @@
       const active=card.dataset.paymentAccount===selectedMethod;
       card.classList.toggle("is-selected",active);card.classList.toggle("is-blurred",!active);
       card.setAttribute("aria-hidden",String(!active));
+      card.querySelectorAll("button").forEach(button=>{button.disabled=!active;button.tabIndex=active?0:-1;});
     });
     const panel=$("#paymentAccounts");if(panel)panel.classList.toggle("has-selection",["CBE","Awash","BoA","Telebirr"].includes(selectedMethod));
   }
