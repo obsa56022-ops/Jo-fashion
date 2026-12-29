@@ -128,43 +128,6 @@
     if(error)return;$("#reviewList").innerHTML=(data||[]).map(r=>`<article class="review-card"><b>${esc(r.customer_name)}</b><span class="review-stars">${"★".repeat(r.rating)}${"☆".repeat(5-r.rating)}</span><p>${esc(r.comment)}</p></article>`).join("")||'<p class="muted">Be the first to leave a review.</p>';
   }
   async function submitReview(e){e.preventDefault();const form=e.currentTarget,msg=$("#reviewMessage");if(!db){msg.textContent="Store connection is not configured.";return;}const fd=new FormData(form);const {error}=await db.from("reviews").insert({customer_name:fd.get("customer_name"),rating:Number(fd.get("rating")),comment:fd.get("comment"),is_approved:false});msg.textContent=error?error.message:"Thank you! Your review will appear after approval.";msg.className=error?"form-message error":"form-message";if(!error)form.reset();}
-  async function submitCustomerMessage(e){
-    e.preventDefault();const form=e.currentTarget,msg=$("#customerMessageStatus");
-    if(!db){msg.textContent="Store connection is not configured. Please contact us by phone or WhatsApp.";msg.className="form-message error";return;}
-    const fd=new FormData(form),button=form.querySelector('button[type="submit"]');button.disabled=true;button.textContent="Sending…";msg.textContent="";
-    try{
-      const {error}=await db.from("customer_messages").insert({
-        customer_name:String(fd.get("customer_name")).trim(),
-        phone:String(fd.get("phone")).trim(),
-        message:String(fd.get("message")).trim()
-      });
-      if(error)throw error;
-      msg.textContent="Galatoomaa! Gaaffiin keessan ergameera. Deebii ilaaluuf maqaa fi bilbila keessan fayyadamaa.";
-      msg.className="form-message";
-      form.querySelector('[name="message"]').value="";
-    }catch(err){msg.textContent=err?.message||"Could not send your message. Please try again.";msg.className="form-message error";}
-    finally{button.disabled=false;button.textContent="Send message";}
-  }
-  async function checkCustomerReply(e){
-    e.preventDefault();
-    const form=e.currentTarget,msg=$("#customerReplyStatus"),fd=new FormData(form),button=form.querySelector('button[type="submit"]');
-    if(!db){msg.textContent="Store connection is not configured.";msg.className="form-message error";return;}
-    button.disabled=true;msg.textContent="Deebii barbaadaa...";msg.className="form-message";
-    try{
-      const {data,error}=await db.rpc("customer_check_replies",{
-        p_customer_name:String(fd.get("customer_name")).trim(),
-        p_phone:String(fd.get("phone")).replace(/[^0-9]/g,"")
-      });
-      if(error)throw error;
-      const rows=Array.isArray(data)?data:[];
-      if(!rows.length){msg.textContent="Maqaa fi bilbila kanaan ergaan hin argamne. Sirriitti galchaa.";return;}
-      const replied=rows.filter(x=>x.admin_reply&&String(x.admin_reply).trim());
-      if(!replied.length){msg.textContent="Gaaffiin keessan nu gaheera. Admin ammaaf deebii hin kennine.";return;}
-      msg.innerHTML=replied.map(x=>`<div class="customer-reply-card"><b>Deebii HUCCUU-BRAND:</b><p>${esc(x.admin_reply)}</p><small>${new Date(x.replied_at||x.created_at).toLocaleString()}</small></div>`).join("");
-      msg.className="form-message customer-reply-result";
-    }catch(err){msg.textContent=err?.message||"Deebii argachuun hin danda'amne.";msg.className="form-message error";}
-    finally{button.disabled=false;}
-  }
   function setLang(lang){
     const dict={
       en:{home:"Home",shop:"Shop",categories:"Categories",contact:"Contact",delivery:"Delivery available",heroText:"Discover your next look with HUCCUU-BRAND.",shopNow:"Shop Now →"},
@@ -173,9 +136,6 @@
     };document.querySelectorAll("[data-i18n]").forEach(el=>{let k=el.dataset.i18n;if(dict[lang]?.[k])el.textContent=dict[lang][k]});document.documentElement.lang=lang;localStorage.setItem("jf_lang",lang);
   }
   $("#year").textContent=new Date().getFullYear();renderCategories();renderCart();loadProducts();loadHero();loadReviews();$("#reviewForm").onsubmit=submitReview;
-  const chatToggle=$("#customerChatToggle"),chatPanel=$("#customerChatPanel");
-  function setCustomerChat(open){chatPanel.hidden=!open;chatToggle.setAttribute("aria-expanded",String(open));if(open)chatPanel.querySelector('input[name="customer_name"]').focus();}
-  chatToggle.onclick=()=>setCustomerChat(chatPanel.hidden);$("#customerChatClose").onclick=()=>setCustomerChat(false);$("#customerMessageForm").onsubmit=submitCustomerMessage;$("#customerReplyForm").onsubmit=checkCustomerReply;
   $("#searchInput").oninput=renderProducts;$("#categoryFilter").onchange=renderProducts;$("#sortFilter").onchange=renderProducts;
   $("#cartToggle").onclick=()=>$("#cartDrawer").classList.add("open");$("#cartClose").onclick=()=>$("#cartDrawer").classList.remove("open");$("#overlay").onclick=()=>$("#cartDrawer").classList.remove("open");
   function updatePaymentAccounts(){
