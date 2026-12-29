@@ -46,6 +46,16 @@
     <label>Your message<textarea name="message" rows="4" required minlength="2" maxlength="1200" placeholder="How can we help you?"></textarea></label>
     <button class="btn full" type="submit">Send message</button><p id="customerMessageStatus" class="form-message" role="status" aria-live="polite"></p>
   </form>
+  <div class="customer-reply-check">
+    <h4>Deebii Admin ilaali</h4>
+    <p class="muted small">Maqaa fi bilbila gaaffii yeroo ergitan galchitan sana galchaa.</p>
+    <form id="customerReplyForm" class="form customer-chat-form">
+      <label>Your name<input name="customer_name" required minlength="2" maxlength="80" autocomplete="name"></label>
+      <label>Phone number<input name="phone" required minlength="9" maxlength="16" pattern="[0-9+ ]{9,16}" placeholder="09XXXXXXXX" autocomplete="tel"></label>
+      <button class="btn full" type="submit">Check admin reply</button>
+      <div id="customerReplyStatus" class="form-message" role="status" aria-live="polite"></div>
+    </form>
+  </div>
 </section>
 <dialog id="productDialog" class="modal"><button class="modal-close" data-close="productDialog">✕</button><div id="productDetail"></div></dialog>
 <dialog id="checkoutDialog" class="modal"><button class="modal-close" data-close="checkoutDialog">✕</button><h2>Complete your order</h2><form id="checkoutForm" class="form">
