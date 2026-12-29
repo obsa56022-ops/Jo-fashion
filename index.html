@@ -35,20 +35,38 @@
 
 <div id="cartDrawer" class="drawer"><div class="drawer-head"><h2>Your Cart</h2><button id="cartClose" class="icon-btn">✕</button></div><div id="cartItems"></div><div class="cart-bottom"><div class="total-line"><span>Total</span><strong id="cartTotal">0 ETB</strong></div><button id="checkoutOpen" class="btn full">Proceed to checkout</button></div></div>
 <div id="overlay" class="overlay"></div>
+<!-- Customer Reception: storefront-only chat widget -->
+<button id="customerChatToggle" class="customer-chat-toggle" type="button" aria-label="Open customer support" aria-expanded="false"><span aria-hidden="true">💬</span><span class="customer-chat-label">Customer Support</span></button>
+<section id="customerChatPanel" class="customer-chat-panel" aria-label="Customer Reception" hidden>
+  <div class="customer-chat-head"><div><b>HUCCUU-BRAND</b><small>Customer Reception · We are here to help</small></div><button id="customerChatClose" type="button" aria-label="Close">×</button></div>
+  <form id="customerMessageForm" class="form customer-chat-form">
+    <p class="muted small">Send us your question. Our team will get back to you.</p>
+    <label>Your name<input name="customer_name" required minlength="2" maxlength="80" autocomplete="name"></label>
+    <label>Phone number<input name="phone" required minlength="9" maxlength="16" pattern="[0-9+ ]{9,16}" placeholder="09XXXXXXXX" autocomplete="tel"></label>
+    <label>Your message<textarea name="message" rows="4" required minlength="2" maxlength="1200" placeholder="How can we help you?"></textarea></label>
+    <button class="btn full" type="submit">Send message</button><p id="customerMessageStatus" class="form-message" role="status" aria-live="polite"></p>
+  </form>
+  <div class="customer-reply-check">
+    <h4>Deebii Admin ilaali</h4>
+    <p class="muted small">Maqaa fi bilbila gaaffii yeroo ergitan galchitan sana galchaa.</p>
+    <form id="customerReplyForm" class="form customer-chat-form">
+      <label>Your name<input name="customer_name" required minlength="2" maxlength="80" autocomplete="name"></label>
+      <label>Phone number<input name="phone" required minlength="9" maxlength="16" pattern="[0-9+ ]{9,16}" placeholder="09XXXXXXXX" autocomplete="tel"></label>
+      <button class="btn full" type="submit">Check admin reply</button>
+      <div id="customerReplyStatus" class="form-message" role="status" aria-live="polite"></div>
+    </form>
+  </div>
+</section>
 <dialog id="productDialog" class="modal"><button class="modal-close" data-close="productDialog">✕</button><div id="productDetail"></div></dialog>
 <dialog id="checkoutDialog" class="modal"><button class="modal-close" data-close="checkoutDialog">✕</button><h2>Complete your order</h2><form id="checkoutForm" class="form">
  <label>Full name<input name="customer_name" required minlength="2"></label><label>Phone number<input name="phone" required pattern="[0-9+ ]{9,16}" placeholder="09XXXXXXXX"></label><label>Delivery address<input name="address" required></label>
- <label>Payment method<select name="payment_method" required><option value="">Choose payment</option><option>CBE</option><option>Telebirr</option><option>Awash</option><option>BoA</option><option>Cash on delivery (confirm first)</option></select></label>
- <div id="paymentAccounts" class="payment-accounts" aria-live="polite">
-  <h3>Payment account details</h3>
-  <p class="payment-owner">Account holder: <strong>Yohaannis Oljiraa (Yohanis Oljira)</strong><br>Phone: <strong>0923444289</strong></p>
-  <div class="payment-account-grid">
-   <section class="payment-account" data-payment-account="CBE"><b>Commercial Bank of Ethiopia (CBE)</b><strong class="account-number">1000131367957</strong><button type="button" class="copy-account" data-copy="1000131367957">📋 Copy</button></section>
-   <section class="payment-account" data-payment-account="Telebirr"><b>Telebirr</b><strong class="account-number">0923444289</strong><button type="button" class="copy-account" data-copy="0923444289">📋 Copy</button></section>
-   <section class="payment-account" data-payment-account="Awash"><b>Awash Bank</b><strong class="account-number">013200489623100</strong><button type="button" class="copy-account" data-copy="013200489623100">📋 Copy</button></section>
-   <section class="payment-account" data-payment-account="BoA"><b>Bank of Abyssinia (BoA)</b><strong class="account-number">259478707</strong><button type="button" class="copy-account" data-copy="259478707">📋 Copy</button></section>
-  </div>
-  <p class="payment-hint">Filannoo kaffaltii keessaa tokko filadhu. Kan filatte ifatti mul’ata; kanneen hafan ni dukkanaa’u.</p>
+ <label>Payment method<select name="payment_method" required><option value="">Choose payment</option><option value="CBE">CBE</option><option value="Telebirr">Telebirr</option><option value="Awash">Awash</option><option value="BoA">Bank of Abyssinia (BoA)</option><option value="Cash on delivery (confirm first)">Cash on delivery (confirm first)</option></select></label>
+ <div id="paymentAccounts" class="payment-accounts" aria-label="Payment account details">
+  <p class="payment-account-hint">Select a payment method to view its account details clearly. Other accounts remain blurred.</p>
+  <article class="payment-account" data-payment-account="CBE"><div><b>CBE — Commercial Bank of Ethiopia</b><span>Account holder: Yohaannis Oljiraa</span><strong>1000131367957</strong></div><button class="copy-account" type="button" data-copy="1000131367957">📋 Copy</button></article>
+  <article class="payment-account" data-payment-account="Telebirr"><div><b>Telebirr</b><span>Account holder: Yohaannis Oljiraa</span><strong>0923444289</strong><span>Phone: 0923444289</span></div><button class="copy-account" type="button" data-copy="0923444289">📋 Copy</button></article>
+  <article class="payment-account" data-payment-account="Awash"><div><b>Awash Bank</b><span>Account holder: Yohaannis Oljiraa</span><strong>013200489623100</strong></div><button class="copy-account" type="button" data-copy="013200489623100">📋 Copy</button></article>
+  <article class="payment-account" data-payment-account="BoA"><div><b>Bank of Abyssinia (BoA)</b><span>Account holder: Yohaannis Oljiraa</span><strong>259478707</strong></div><button class="copy-account" type="button" data-copy="259478707">📋 Copy</button></article>
  </div>
  <label>Payment reference / note<input name="payment_note" placeholder="Optional transaction reference"></label>
  <label>Payment screenshot (optional)<input name="payment_proof" type="file" accept="image/*"></label>
