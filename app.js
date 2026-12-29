@@ -127,7 +127,6 @@
     if(!db)return;const {data,error}=await db.from("reviews").select("id,customer_name,rating,comment,created_at").eq("is_approved",true).order("created_at",{ascending:false}).limit(12);
     if(error)return;$("#reviewList").innerHTML=(data||[]).map(r=>`<article class="review-card"><b>${esc(r.customer_name)}</b><span class="review-stars">${"★".repeat(r.rating)}${"☆".repeat(5-r.rating)}</span><p>${esc(r.comment)}</p></article>`).join("")||'<p class="muted">Be the first to leave a review.</p>';
   }
-  async function submitReception(e){e.preventDefault();const form=e.currentTarget,msg=$("#receptionMessage"),btn=form.querySelector('[type="submit"]');if(!db){msg.textContent="Store connection is not configured.";msg.className="form-message error";return;}const fd=new FormData(form);btn.disabled=true;msg.textContent="Sending message…";try{const {error}=await db.from("customer_messages").insert({customer_name:fd.get("customer_name"),phone:fd.get("phone"),message_type:fd.get("message_type"),message:fd.get("message")});if(error)throw error;form.reset();msg.textContent="Thank you. Your message has been sent to HUCCUU-BRAND customer support.";msg.className="form-message";}catch(err){msg.textContent=err.message||"Could not send message.";msg.className="form-message error";}finally{btn.disabled=false;}}
   async function submitReview(e){e.preventDefault();const form=e.currentTarget,msg=$("#reviewMessage");if(!db){msg.textContent="Store connection is not configured.";return;}const fd=new FormData(form);const {error}=await db.from("reviews").insert({customer_name:fd.get("customer_name"),rating:Number(fd.get("rating")),comment:fd.get("comment"),is_approved:false});msg.textContent=error?error.message:"Thank you! Your review will appear after approval.";msg.className=error?"form-message error":"form-message";if(!error)form.reset();}
   function setLang(lang){
     const dict={
@@ -136,7 +135,7 @@
       am:{home:"መነሻ",shop:"ሱቅ",categories:"የልብስ ዓይነቶች",contact:"ያግኙን",delivery:"የዴሊቨሪ አገልግሎት አለ",heroText:"የሚያምር አለባበስዎን ከHUCCUU-BRAND ያግኙ።",shopNow:"አሁን ይግዙ →"}
     };document.querySelectorAll("[data-i18n]").forEach(el=>{let k=el.dataset.i18n;if(dict[lang]?.[k])el.textContent=dict[lang][k]});document.documentElement.lang=lang;localStorage.setItem("jf_lang",lang);
   }
-  $("#year").textContent=new Date().getFullYear();renderCategories();renderCart();loadProducts();loadHero();loadReviews();$("#reviewForm").onsubmit=submitReview;$("#receptionForm").onsubmit=submitReception;
+  $("#year").textContent=new Date().getFullYear();renderCategories();renderCart();loadProducts();loadHero();loadReviews();$("#reviewForm").onsubmit=submitReview;
   $("#searchInput").oninput=renderProducts;$("#categoryFilter").onchange=renderProducts;$("#sortFilter").onchange=renderProducts;
   $("#cartToggle").onclick=()=>$("#cartDrawer").classList.add("open");$("#cartClose").onclick=()=>$("#cartDrawer").classList.remove("open");$("#overlay").onclick=()=>$("#cartDrawer").classList.remove("open");
   $("#checkoutOpen").onclick=()=>{ $("#cartDrawer").classList.remove("open");openCheckout()};$("#checkoutForm").onsubmit=placeOrder;
