@@ -38,7 +38,14 @@
 <dialog id="productDialog" class="modal"><button class="modal-close" data-close="productDialog">✕</button><div id="productDetail"></div></dialog>
 <dialog id="checkoutDialog" class="modal"><button class="modal-close" data-close="checkoutDialog">✕</button><h2>Complete your order</h2><form id="checkoutForm" class="form">
  <label>Full name<input name="customer_name" required minlength="2"></label><label>Phone number<input name="phone" required pattern="[0-9+ ]{9,16}" placeholder="09XXXXXXXX"></label><label>Delivery address<input name="address" required></label>
- <label>Payment method<select name="payment_method" required><option value="">Choose payment</option><option>CBE</option><option>Telebirr</option><option>Awash</option><option>Cash on delivery (confirm first)</option></select></label>
+ <label>Payment method<select name="payment_method" required><option value="">Choose payment</option><option value="CBE">CBE</option><option value="Awash">Awash Bank</option><option value="BoA">Bank of Abyssinia (BoA)</option><option value="Telebirr">Telebirr</option><option value="Cash on delivery (confirm first)">Cash on delivery (confirm first)</option></select></label>
+ <section id="paymentAccounts" class="payment-accounts" aria-live="polite">
+  <div class="payment-account" data-payment-account="CBE"><div><b>🏦 CBE — Commercial Bank of Ethiopia</b><p>Account name: Yohaannis Oljiraa (Yohanis Oljira)</p><strong class="account-number">1000131367957</strong></div><button type="button" class="copy-account" data-copy="1000131367957">📋 Copy</button></div>
+  <div class="payment-account" data-payment-account="Awash"><div><b>🏦 Awash Bank</b><p>Account name: Yohaannis Oljiraa (Yohanis Oljira)</p><strong class="account-number">013200489623100</strong></div><button type="button" class="copy-account" data-copy="013200489623100">📋 Copy</button></div>
+  <div class="payment-account" data-payment-account="BoA"><div><b>🏦 Bank of Abyssinia (BoA)</b><p>Account name: Yohaannis Oljiraa (Yohanis Oljira)</p><strong class="account-number">259478707</strong></div><button type="button" class="copy-account" data-copy="259478707">📋 Copy</button></div>
+  <div class="payment-account" data-payment-account="Telebirr"><div><b>📱 Telebirr</b><p>Account name: Yohaannis Oljiraa (Yohanis Oljira)</p><strong class="account-number">0923444289</strong></div><button type="button" class="copy-account" data-copy="0923444289">📋 Copy</button></div>
+  <p class="payment-account-hint">Mala kaffaltii filadhu; account filatame qofa ifatti mul’ata. Kanneen biroo blur ta’u.</p>
+ </section>
  <label>Payment reference / note<input name="payment_note" placeholder="Optional transaction reference"></label>
  <label>Payment screenshot (optional)<input name="payment_proof" type="file" accept="image/*"></label>
  <p class="muted small">Your order is saved for store confirmation. Do not send money to an unverified account; confirm payment details with JO-FASHION first.</p>

@@ -107,37 +107,11 @@
   async function loadHero(){
     const hero=$("#home"), art=$("#heroArt");
     if(!hero||!art)return;
-
-    // The supplied reference photo is the safe local fallback.
-    // Active Supabase hero_slides replace it automatically when available.
-    let images=["hero-photo.jpg"];
-
-    if(db){
-      try{
-        const {data:slides,error}=await db
-          .from("hero_slides")
-          .select("id,image_url,sort_order")
-          .eq("is_active",true)
-          .order("sort_order",{ascending:true});
-
-        if(error) console.warn("Hero slideshow could not load:",error.message);
-
-        const remote=(slides||[]).map(x=>x.image_url).filter(Boolean);
-        if(remote.length){
-          images=remote;
-        }else{
-          const {data:setting}=await db
-            .from("site_settings")
-            .select("value")
-            .eq("key","hero_image_url")
-            .maybeSingle();
-          if(setting?.value) images=[setting.value];
-        }
-      }catch(err){
-        console.warn("Using local hero photo:",err);
-      }
-    }
-
+    if(!db)return;
+    const {data:slides}=await db.from("hero_slides").select("id,image_url,sort_order").eq("is_active",true).order("sort_order",{ascending:true});
+    let images=(slides||[]).map(x=>x.image_url).filter(Boolean);
+    if(!images.length){const {data}=await db.from("site_settings").select("value").eq("key","hero_image_url").maybeSingle();if(data?.value)images=[data.value];}
+    if(!images.length)return;
     let current=0;
     const show=()=>{
       const safeUrl=String(images[current]).replace(/["\\]/g,"");
@@ -146,14 +120,8 @@
       hero.classList.add("has-hero-slideshow");
       art.setAttribute("aria-label",`Fashion slide ${current+1} of ${images.length}`);
     };
-
     show();
-    if(images.length>1){
-      setInterval(()=>{
-        current=(current+1)%images.length;
-        show();
-      },5000);
-    }
+    if(images.length>1)setInterval(()=>{current=(current+1)%images.length;show();},5000);
   }
   async function loadReviews(){
     if(!db)return;const {data,error}=await db.from("reviews").select("id,customer_name,rating,comment,created_at").eq("is_approved",true).order("created_at",{ascending:false}).limit(12);
@@ -170,6 +138,23 @@
   $("#year").textContent=new Date().getFullYear();renderCategories();renderCart();loadProducts();loadHero();loadReviews();$("#reviewForm").onsubmit=submitReview;
   $("#searchInput").oninput=renderProducts;$("#categoryFilter").onchange=renderProducts;$("#sortFilter").onchange=renderProducts;
   $("#cartToggle").onclick=()=>$("#cartDrawer").classList.add("open");$("#cartClose").onclick=()=>$("#cartDrawer").classList.remove("open");$("#overlay").onclick=()=>$("#cartDrawer").classList.remove("open");
+  function updatePaymentAccounts(){
+    const selectedMethod=$("#checkoutForm [name=payment_method]").value;
+    document.querySelectorAll("[data-payment-account]").forEach(card=>{
+      const active=card.dataset.paymentAccount===selectedMethod;
+      card.classList.toggle("is-selected",active);card.classList.toggle("is-blurred",!active);
+      card.setAttribute("aria-hidden",String(!active));
+    });
+    const panel=$("#paymentAccounts");if(panel)panel.classList.toggle("has-selection",["CBE","Awash","BoA","Telebirr"].includes(selectedMethod));
+  }
+  async function copyAccount(button){
+    const value=button.dataset.copy;
+    try{await navigator.clipboard.writeText(value)}catch(_){const input=document.createElement("textarea");input.value=value;document.body.append(input);input.select();document.execCommand("copy");input.remove();}
+    button.textContent="✓ Copied";toast("Account number copied.");setTimeout(()=>button.textContent="📋 Copy",1800);
+  }
+  $("#checkoutForm [name=payment_method]").addEventListener("change",updatePaymentAccounts);
+  document.querySelectorAll(".copy-account").forEach(button=>button.addEventListener("click",()=>copyAccount(button)));
+  updatePaymentAccounts();
   $("#checkoutOpen").onclick=()=>{ $("#cartDrawer").classList.remove("open");openCheckout()};$("#checkoutForm").onsubmit=placeOrder;
   document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>$("#"+b.dataset.close).close());
   $("#printReceipt").onclick=printReceipt;

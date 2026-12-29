@@ -35,83 +35,12 @@
 .admin-order-items li{margin:4px 0}
 
 
-/* JO-FASHION premium cream / denim visual refresh.
-   Existing components, IDs, layout hooks and responsive behavior are retained. */
-:root{
-  --green:#637b68;--deep:#282d28;--black:#242522;--panel:#fffdfa;
-  --muted:#77736b;--white:#fffdfa;--line:#e7dfd2;
-  --red:#a65b4c;--purple:#806d86;
-}
-body{background:#fbf8f1;color:#292a27;font-family:'DM Sans',sans-serif}
-.topbar{background:#eee6d9;color:#51483e;border-bottom:1px solid #e1d5c4}
-.topbar select{background:#fffdfa;color:#493f35;border-color:#d7c8b5}
-.header{background:#fffdfa;color:#292a27;border-bottom:1px solid #e8dfd2;box-shadow:0 4px 18px #44351b0a}
-.brand b{color:#667d70}
-.brand small{color:#887b6b}
-.brand-mark{border-color:#b7a58d;color:#637b68;background:#f7f1e8}
-.header nav a:hover{color:#9a6757}
-.icon-btn,.cart-btn{color:#292a27}
-.cart-btn span{background:#637b68;color:white}
-.admin-link{color:#5e554b;border-color:#d8cbbb}
-.hero{background:#e8dfd1;color:#292a27}
-.hero-copy{position:relative;z-index:3;max-width:520px}
-.hero .eyebrow{color:#9b6857}
-.hero h1{color:#292a27}
-.hero h1 em{color:#657e70}
-.hero-copy>p:not(.eyebrow){color:#554f47}
-.btn{background:#657e70;color:#fff;border-radius:5px;box-shadow:0 8px 22px #344d3b22}
-.btn:hover{background:#526b5d}
-.hero-art{border:1px solid #d3c5b2;background:#e7ddce;box-shadow:0 12px 35px #45331d18}
-.hero-art.has-hero-image{border-radius:0}
-.hero.has-hero-slideshow{
-  position:relative;isolation:isolate;min-height:590px;
-  padding:70px 8%;background:#e9e0d3;overflow:hidden;
-}
-.hero.has-hero-slideshow .hero-copy{
-  max-width:500px;padding:34px 38px;background:rgba(251,248,241,.91);
-  border:1px solid rgba(255,255,255,.65);box-shadow:0 18px 55px #2d241a22;
-  text-shadow:none;
-}
-.hero.has-hero-slideshow .hero-copy h1{font-size:clamp(40px,5.3vw,68px)}
-.hero.has-hero-slideshow .hero-art.has-hero-image{
-  position:absolute;inset:0;z-index:0;width:100%;height:100%;min-height:100%;
-  border:0;border-radius:0;box-shadow:none;background-size:cover;
-  background-position:center center;background-repeat:no-repeat;
-}
-.hero.has-hero-slideshow .hero-art.has-hero-image::after{
-  content:"";position:absolute;inset:0;
-  background:linear-gradient(90deg,rgba(245,239,229,.42) 0%,rgba(245,239,229,.08) 48%,rgba(30,25,20,.03) 100%);
-}
-.hero.has-hero-slideshow .hero-circle,.hero.has-hero-slideshow .hero-caption{display:none}
-.section{background:#fbf8f1}
-.section-title h2,.contact h2{color:#292a27}
-.eyebrow{color:#9b6857}
-.category-card{border-color:#e7dfd2;background:#fffdfa;color:#38352f;border-radius:5px}
-.category-card:hover,.category-card.active{background:#657e70;color:#fff;border-color:#657e70}
-.shop-section{background:#f2ede5}
-.filters input,.filters select{border-color:#ded4c5;background:#fffdfa}
-.product-card{border-color:#e8dfd2;border-radius:5px;box-shadow:0 8px 24px #4a38200b}
-.product-image{background:#eee8de}
-.price{color:#657e70}
-.product-actions button{background:#343832;border-radius:4px}
-.product-actions button:first-child{background:#657e70;color:#fff}
-.promo,.contact-box{background:#343832}
-.promo .eyebrow{color:#d4a18f}
-.outline{border-color:#d4a18f;color:#fff;background:transparent}
-.contact p{color:#625c53}
-footer{background:#292b27;color:#d5d0c7}
-.drawer{background:#fffdfa}
-.modal{background:#fffdfa;color:#292a27}
-.form input,.form select,.review-form textarea{border-color:#ded4c5;background:#fffdfa}
-.review-card{border-color:#e8dfd2;background:#fffdfa}
-.review-stars{color:#a65b4c}
-.receipt-paper{border-top-color:#657e70}
-.receipt-paper h1 span{color:#a65b4c}
-.receipt-id{color:#657e70}
-.receipt-status{background:#f8eee9;color:#a65b4c}
-.receipt-sign{color:#657e70}
-@media(max-width:700px){
-  .hero.has-hero-slideshow{min-height:570px;padding:42px 5%;align-items:flex-end}
-  .hero.has-hero-slideshow .hero-copy{width:100%;padding:25px 22px}
-  .hero.has-hero-slideshow .hero-art.has-hero-image{background-position:center center}
-}
+/* Checkout payment accounts: reveal selected method and blur the rest. */
+.payment-accounts{display:grid;gap:10px;margin:4px 0 8px;padding:12px;background:#f7f7f5;border:1px solid #e3e3df;border-radius:12px}
+.payment-account{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px;border:1px solid #deded9;border-radius:9px;background:#fff;transition:filter .2s,opacity .2s,transform .2s}
+.payment-account p{margin:5px 0;color:#666;font-size:12px}.account-number{display:inline-block;font-size:18px;letter-spacing:1px;color:#111;margin-top:3px}
+.payment-account.is-blurred{filter:blur(3px);opacity:.38;user-select:none;pointer-events:none;transform:scale(.99)}
+.payment-account.is-selected{border:2px solid #16a34a;box-shadow:0 4px 15px #16a34a1c}
+.copy-account{flex-shrink:0;border:0;border-radius:7px;padding:10px 13px;background:#111;color:#fff;font-weight:700;cursor:pointer}.copy-account:hover{background:#16a34a;color:#fff}
+.payment-account-hint{font-size:11px;color:#666;margin:0;line-height:1.5}
+@media(max-width:480px){.payment-account{align-items:flex-start;flex-direction:column}.copy-account{width:100%}.account-number{font-size:16px}}
