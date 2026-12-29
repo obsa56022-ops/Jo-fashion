@@ -138,9 +138,25 @@
   $("#year").textContent=new Date().getFullYear();renderCategories();renderCart();loadProducts();loadHero();loadReviews();$("#reviewForm").onsubmit=submitReview;
   $("#searchInput").oninput=renderProducts;$("#categoryFilter").onchange=renderProducts;$("#sortFilter").onchange=renderProducts;
   $("#cartToggle").onclick=()=>$("#cartDrawer").classList.add("open");$("#cartClose").onclick=()=>$("#cartDrawer").classList.remove("open");$("#overlay").onclick=()=>$("#cartDrawer").classList.remove("open");
+  function updatePaymentAccounts(){
+    const selectedMethod=$("#checkoutForm [name=payment_method]").value;
+    document.querySelectorAll("[data-payment-account]").forEach(card=>{
+      const active=card.dataset.paymentAccount===selectedMethod;
+      card.classList.toggle("is-selected",active);card.classList.toggle("is-blurred",!active);
+      card.setAttribute("aria-hidden",String(!active));
+    });
+    const panel=$("#paymentAccounts");if(panel)panel.classList.toggle("has-selection",["CBE","Awash","BoA","Telebirr"].includes(selectedMethod));
+  }
+  async function copyAccount(button){
+    const value=button.dataset.copy;
+    try{await navigator.clipboard.writeText(value)}catch(_){const input=document.createElement("textarea");input.value=value;document.body.append(input);input.select();document.execCommand("copy");input.remove();}
+    button.textContent="✓ Copied";toast("Account number copied.");setTimeout(()=>button.textContent="📋 Copy",1800);
+  }
+  $("#checkoutForm [name=payment_method]").addEventListener("change",updatePaymentAccounts);
+  document.querySelectorAll(".copy-account").forEach(button=>button.addEventListener("click",()=>copyAccount(button)));
+  updatePaymentAccounts();
   $("#checkoutOpen").onclick=()=>{ $("#cartDrawer").classList.remove("open");openCheckout()};$("#checkoutForm").onsubmit=placeOrder;
   document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>$("#"+b.dataset.close).close());
   $("#printReceipt").onclick=printReceipt;
   $("#language").value=localStorage.getItem("jf_lang")||"en";$("#language").onchange=e=>setLang(e.target.value);setLang($("#language").value);
-  $("#searchToggle").onclick=()=>{$("#shop").scrollIntoView({behavior:"smooth"});$("#searchInput").focus()};
 })();
